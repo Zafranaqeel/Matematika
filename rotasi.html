@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rotasi Fungsi Linear dan Kuadrat</title>
+<style>
+:root{--bg:#eaf0f9;--card:#fff;--ink:#14213d;--mut:#55607a;--line:#d5deee;--acc:#2f5bea;--arw:#d1327a;--gry:#8b95aa;--ok:#14804a;--bad:#c0262d;--okb:#e3f5ea;--badb:#fde8e8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1526;--card:#172036;--ink:#e6ecfa;--mut:#9aa6c3;--line:#2a3654;--acc:#7aa2ff;--arw:#ff6fb1;--gry:#707c99;--ok:#5ee09a;--bad:#ff8a8f;--okb:#12382a;--badb:#431d22}}
+:root[data-theme="dark"]{--bg:#0e1526;--card:#172036;--ink:#e6ecfa;--mut:#9aa6c3;--line:#2a3654;--acc:#7aa2ff;--arw:#ff6fb1;--gry:#707c99;--ok:#5ee09a;--bad:#ff8a8f;--okb:#12382a;--badb:#431d22}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Avenir Next","Segoe UI",system-ui,sans-serif}
+.wrap{max-width:560px;margin:0 auto;padding:16px 14px 40px}
+h1{font:700 1.7rem/1.15 Georgia,"Times New Roman",serif;margin:6px 0 4px}
+.sub{color:var(--mut);margin:0}.by{font-size:.85rem;color:var(--mut);margin:6px 0 14px}
+nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px}
+nav button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:9px 14px;border-radius:20px;font:inherit;font-size:.92rem;cursor:pointer}
+nav button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.panel{display:none}.panel.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+canvas{width:100%;aspect-ratio:1/1;display:block;border-radius:10px;background:var(--card);border:1px solid var(--line)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+button.b,.chip{border:1px solid var(--acc);background:transparent;color:var(--acc);padding:8px 12px;border-radius:10px;font:inherit;font-size:.9rem;cursor:pointer}
+button.b.f,.chip.on{background:var(--acc);color:#fff}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--arw);outline-offset:2px}
+.cap{font:1rem/1.6 "Cambria Math",Georgia,serif;background:var(--bg);border-radius:10px;padding:10px 12px}
+.m{font-family:"Cambria Math",Georgia,serif}
+.note{color:var(--mut);font-size:.9rem;margin:6px 2px}
+h2{font:700 1.15rem Georgia,serif;margin:0 0 8px}
+table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{border-bottom:1px solid var(--line);padding:7px 5px;text-align:left}
+ol.st{padding-left:20px;margin:8px 0}ol.st li{margin:6px 0}
+.kk{border-left:4px solid var(--ok);padding:6px 10px;margin-top:8px;background:var(--okb);border-radius:0 8px 8px 0;font-size:.92rem}
+.tag{display:inline-block;font-size:.78rem;color:var(--arw);border:1px solid var(--arw);border-radius:10px;padding:1px 8px;margin-bottom:6px}
+.op{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 12px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;font:inherit;cursor:pointer}
+.op.ok{background:var(--okb);border-color:var(--ok)}.op.bad{background:var(--badb);border-color:var(--bad)}
+.ex{margin-top:6px;font-size:.92rem}
+label{display:block;font-size:.9rem;color:var(--mut)}
+input[type=number],select{font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);width:100%}
+input[type=range]{width:100%;accent-color:var(--acc)}
+.co{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+footer{text-align:center;color:var(--mut);font-size:.85rem;margin-top:18px}
+</style></head><body><div class="wrap">
+<h1>Rotasi Fungsi</h1>
+<p class="sub">Memutar grafik fungsi linear dan kuadrat dengan pusat O(0, 0)</p>
+<p class="by">Dibuat oleh Imam Nurrohmat Zamzamy</p>
+<nav id="tabs"></nav>
+
+<section class="panel" id="p-anim"><div class="card">
+<div class="row" id="ty1"></div>
+<div class="row" id="fn1"><button class="chip on" data-f="l:2,1">y = 2x + 1</button><button class="chip" data-f="k:1,-2,-1">y = x² − 2x − 1</button></div>
+<canvas id="c1"></canvas>
+<div class="cap" id="cap1" style="margin-top:10px"></div>
+<div class="row"><button class="b f" id="go1">▶ Putar</button><button class="b" id="rs1">↺ Ulang</button></div></div>
+<p class="note">Abu-abu putus-putus: grafik awal. Biru: grafik yang sedang diputar. Busur merah muda berpanah menunjukkan arah putar (berlawanan arah jarum jam). P(x, y) adalah titik acuan (x = 2) pada grafik awal, dan P′ adalah bayangannya setelah diputar mengitari pusat O.</p></section>
+
+<section class="panel" id="p-rumus"><div class="card"><h2>Dasar rotasi pusat O</h2>
+<p class="cap">Rotasi sebesar θ berlawanan arah jarum jam:<br>x′ = x cos θ − y sin θ<br>y′ = x sin θ + y cos θ</p>
+<p class="note">Untuk θ = 90°, 180°, dan 270°, nilai sin dan cos-nya sederhana (0, 1, atau −1), sehingga rumusnya berupa tukar tempat dan ganti tanda.</p></div>
+<div class="card"><h2>Arah putaran</h2>
+<p>Dalam matematika, sudut <b>positif</b> berarti memutar <b>berlawanan arah jarum jam</b>, sedangkan sudut <b>negatif</b> berarti memutar <b>searah jarum jam</b>.</p>
+<table class="m"><tr><th>Sudut</th><th>Arah putar</th><th>Setara dengan</th></tr>
+<tr><td>90°</td><td>berlawanan arah jarum jam</td><td>−270°</td></tr>
+<tr><td>180°</td><td>setengah putaran</td><td>−180°</td></tr>
+<tr><td>270°</td><td>berlawanan arah jarum jam</td><td>−90° (searah jarum jam)</td></tr></table>
+<p class="note">Contoh: titik (3, 0) diputar 90° berlawanan arah jarum jam menjadi (0, 3), yaitu naik dari sumbu x ke sumbu y.</p></div>
+<div class="card"><div class="row" id="ty2"></div>
+<h2 id="h2s"></h2><ol class="st m" id="st2"></ol></div>
+<div class="card"><h2>Ringkasan 3 jenis rotasi</h2>
+<table class="m"><tr><th>Rotasi</th><th>(x, y) menjadi</th><th>Bayangan y = f(x)</th></tr>
+<tr><td>90°</td><td>(−y, x)</td><td>x = −f(y)</td></tr>
+<tr><td>180°</td><td>(−x, −y)</td><td>y = −f(−x)</td></tr>
+<tr><td>270°</td><td>(y, −x)</td><td>x = f(−y)</td></tr></table>
+<p class="note">Rotasi 270° sama dengan rotasi −90° (searah jarum jam). Rotasi 90° diikuti 270° mengembalikan grafik ke posisi awal.</p></div></section>
+
+<section class="panel" id="p-contoh"><div class="card"><div class="row" id="exch"></div>
+<span class="tag" id="ext"></span><p id="exq"></p><canvas id="c2"></canvas>
+<div class="row"><button class="b f" id="exgo">▶ Putar animasi</button></div>
+<h2>Pembahasan</h2><ol class="st m" id="exst"></ol><div class="kk" id="exk"></div></div></section>
+
+<section class="panel" id="p-latihan"><div id="qz"></div>
+<div class="card" id="scb" style="display:none"><h2 id="sc"></h2><button class="b f" id="rq">Ulangi latihan</button></div></section>
+
+<section class="panel" id="p-eks"><div class="card">
+<label>Jenis fungsi<select id="ty"><option value="l">Linear: y = mx + c</option><option value="k">Kuadrat: y = px² + qx + r</option></select></label>
+<div class="co" id="co"></div>
+<label>Pilih jenis rotasi</label><div class="row" id="mir"></div>
+<canvas id="c3"></canvas>
+<label style="margin-top:8px">Putar: <b id="vt">0</b>% dari rotasi</label><input type="range" id="st" min="0" max="100" value="0">
+<div class="row"><button class="b f" id="pl">▶ Putar</button></div>
+<div class="cap" id="cap3"></div></div>
+<p class="note">Koefisien pada bayangan dibulatkan sampai 2 desimal.</p></section>
+<footer>Media pembelajaran matematika · Imam Nurrohmat Zamzamy</footer>
+</div>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const fmt=n=>(+n.toFixed(2)).toString().replace("-","−");
+function join(p){let s="";p.forEach(([k,t])=>{if(Math.abs(k)<1e-9)return;const m=Math.abs(k),b=t?(m===1?"":fmt(m))+t:fmt(m);s+=s===""?(k<0?"−":"")+b:(k<0?" − ":" + ")+b});return s||"0"}
+const ev=(F,x)=>F.c.reduce((s,k)=>s*x+k,0);
+const poly=F=>join(F.t==="l"?[[F.c[0],"x"],[F.c[1],""]]:[[F.c[0],"x²"],[F.c[1],"x"],[F.c[2],""]]);
+const P=s=>{const[t,r]=s.split(":");return{t,c:r.split(",").map(Number)}};
+const TY=[["r90","90°"],["r180","180°"],["r270","270°"]];
+const ANG={r90:90,r180:180,r270:270};
+const RL={r90:"(x, y) → (−y, x)",r180:"(x, y) → (−x, −y)",r270:"(x, y) → (y, −x)"};
+function img(F,t){const c=F.c,L=F.t==="l";
+if(t==="r180")return "y = "+poly({t:F.t,c:L?[c[0],-c[1]]:[-c[0],c[1],-c[2]]});
+if(t==="r90"){if(L){const m=c[0],b=c[1];if(!m)return "x = "+fmt(-b);return "y = "+join([[-1/m,"x"],[-b/m,""]])}return "x = "+join([[-c[0],"y²"],[-c[1],"y"],[-c[2],""]])}
+if(L){const m=c[0],b=c[1];if(!m)return "x = "+fmt(b);return "y = "+join([[-1/m,"x"],[b/m,""]])}return "x = "+join([[c[0],"y²"],[-c[1],"y"],[c[2],""]])}
+const f1=n=>(+n.toFixed(1)).toString().replace("-","−");
+const DIRN={r90:"berlawanan arah jarum jam",r180:"setengah putaran, arahnya tidak memengaruhi hasil",r270:"berlawanan arah jarum jam (sama dengan −90°, yaitu searah jarum jam 90°)"};
+const PS={r90:"(−y, x)",r180:"(−x, −y)",r270:"(y, −x)"};
+const rot=(t,p)=>{const a=ANG[t]*Math.PI/180,c=Math.round(Math.cos(a)),s=Math.round(Math.sin(a));return[p[0]*c-p[1]*s,p[0]*s+p[1]*c]};
+const capH=(F,t,done)=>{return "Rotasi "+ANG[t]+"°, pusat O(0, 0)<br>Arah putar: "+DIRN[t]+"<br>"+RL[t]+(done?"<br><b>Bayangan: "+img(F,t)+"</b>":"")};
+const G=[];
+function mk(id,F,r){const g={cv:$(id),F,r,t:0,raf:0};G.push(g);return g}
+function draw(g){const cv=g.cv,w=cv.clientWidth;if(!w)return;const d=window.devicePixelRatio||1;
+if(cv.width!==Math.round(w*d)){cv.width=Math.round(w*d);cv.height=Math.round(w*d)}
+const x=cv.getContext("2d");x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,w);
+const R=10,s=w/(2*R),X=u=>w/2+u*s,Y=v=>w/2-v*s;
+x.lineWidth=1;x.strokeStyle=css("--line");x.beginPath();
+for(let i=-R;i<=R;i++){x.moveTo(X(i),0);x.lineTo(X(i),w);x.moveTo(0,Y(i));x.lineTo(w,Y(i))}x.stroke();
+x.strokeStyle=css("--mut");x.lineWidth=1.5;x.beginPath();x.moveTo(X(0),0);x.lineTo(X(0),w);x.moveTo(0,Y(0));x.lineTo(w,Y(0));x.stroke();
+x.fillStyle=css("--mut");x.font="10px system-ui";
+for(let i=-8;i<=8;i+=2){if(i){x.fillText(i,X(i)-4,Y(0)+12);x.fillText(i,X(0)+4,Y(i)+3)}}
+const th=ANG[g.r]*Math.PI/180*g.t,cs=Math.cos(th),sn=Math.sin(th);
+const T=(px,py)=>[px*cs-py*sn,px*sn+py*cs];
+const path=(fn,col,dash,lw)=>{x.beginPath();x.setLineDash(dash);x.strokeStyle=col;x.lineWidth=lw;let on=false;
+for(let u=-14;u<=14;u+=.05){const[px,py]=fn(u);if(Math.abs(px)>16||Math.abs(py)>16){on=false;continue}on?x.lineTo(X(px),Y(py)):x.moveTo(X(px),Y(py));on=true}x.stroke();x.setLineDash([])};
+path(u=>[u,ev(g.F,u)],css("--gry"),[6,5],2);
+path(u=>T(u,ev(g.F,u)),css("--acc"),[],3.5);
+const A=[2,ev(g.F,2)],B=T(A[0],A[1]),r=Math.hypot(A[0],A[1]),a0=Math.atan2(A[1],A[0]);
+if(r>0){const full=ANG[g.r]*Math.PI/180,ar=(ang,al)=>{x.globalAlpha=al;const px=X(r*Math.cos(ang)),py=Y(r*Math.sin(ang)),tx=-Math.sin(ang),ty=-Math.cos(ang);x.fillStyle=css("--arw");x.beginPath();x.moveTo(px+tx*7,py+ty*7);x.lineTo(px-tx*5+ty*6,py-ty*5-tx*6);x.lineTo(px-tx*5-ty*6,py-ty*5+tx*6);x.fill();x.globalAlpha=1};x.strokeStyle=css("--arw");x.lineWidth=2;x.setLineDash([5,4]);x.globalAlpha=.35;x.beginPath();x.arc(X(0),Y(0),r*s,-a0,-(a0+full),true);x.stroke();x.globalAlpha=1;ar(a0+full,.35);if(g.t>0){x.beginPath();x.arc(X(0),Y(0),r*s,-a0,-(a0+th),true);x.stroke();ar(a0+th,1)}x.setLineDash([])}
+const dot=(p,c,z)=>{x.fillStyle=c;x.beginPath();x.arc(X(p[0]),Y(p[1]),z,0,7);x.fill()};
+x.strokeStyle=css("--mut");x.lineWidth=1;x.setLineDash([2,3]);x.beginPath();x.moveTo(X(0),Y(0));x.lineTo(X(A[0]),Y(A[1]));x.moveTo(X(0),Y(0));x.lineTo(X(B[0]),Y(B[1]));x.stroke();x.setLineDash([]);dot(A,css("--gry"),5);if(g.t>0)dot(B,css("--arw"),5);dot([0,0],css("--ink"),4);const lb=(tx,px,py)=>{const a=Math.max(4,Math.min(w-80,px)),b=Math.max(14,Math.min(w-4,py));x.lineJoin="round";x.lineWidth=4;x.strokeStyle=css("--card");x.strokeText(tx,a,b);x.fillText(tx,a,b)};x.font="bold 12px system-ui";x.fillStyle=css("--gry");lb("P(x, y)",X(A[0])+8,Y(A[1])-8);x.fillStyle=css("--arw");if(g.t>=.999)lb("P′"+PS[g.r],X(B[0])+8,Y(B[1])+17);x.font="10px system-ui";x.fillStyle=css("--ink");x.fillText("O",X(0)+6,Y(0)+13)}
+function anim(g,t,ms,done){const t0=g.t,s0=performance.now();cancelAnimationFrame(g.raf);
+const st=n=>{let k=Math.min(1,(n-s0)/ms);k=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;g.t=t0+(t-t0)*k;draw(g);if(g.onT)g.onT();if(k<1)g.raf=requestAnimationFrame(st);else if(done)done()};g.raf=requestAnimationFrame(st)}
+function chips(el,cur,fn){$(el).innerHTML=TY.map(t=>`<button class="chip ${t[0]===cur?"on":""}" data-t="${t[0]}">Rotasi ${t[1]}</button>`).join("");$(el).onclick=e=>{const t=e.target.dataset.t;if(!t)return;$$(el+" .chip").forEach(c=>c.classList.toggle("on",c===e.target));fn(t)}}
+
+const TB=[["anim","Animasi"],["rumus","Langkah rumus"],["contoh","Contoh soal"],["latihan","Latihan"],["eks","Eksplorasi"]];
+$("#tabs").innerHTML=TB.map((t,i)=>`<button data-t="${t[0]}" class="${i?"":"on"}">${t[1]}</button>`).join("");
+function show(id){$$("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===id));$$(".panel").forEach(p=>p.classList.toggle("on",p.id==="p-"+id));requestAnimationFrame(()=>G.forEach(draw))}
+$("#tabs").onclick=e=>{if(e.target.dataset.t)show(e.target.dataset.t)};
+show("anim");addEventListener("resize",()=>G.forEach(draw));
+
+/* Animasi */
+let t1="r90";const g1=mk("#c1",P("l:2,1"),"r90");
+const u1=()=>{$("#cap1").innerHTML=capH(g1.F,t1,g1.t>=.999)};g1.onT=u1;
+chips("#ty1","r90",t=>{t1=t;cancelAnimationFrame(g1.raf);g1.r=t;g1.t=0;draw(g1);u1()});
+$("#fn1").onclick=e=>{const f=e.target.dataset.f;if(!f)return;$$("#fn1 .chip").forEach(c=>c.classList.toggle("on",c===e.target));g1.F=P(f);cancelAnimationFrame(g1.raf);g1.t=0;draw(g1);u1()};
+$("#go1").onclick=()=>anim(g1,1,1800);$("#rs1").onclick=()=>anim(g1,0,700);u1();
+
+/* Langkah rumus */
+const S={
+r90:["Ambil titik P(x, y) pada grafik y = f(x). Rotasi 90° memetakan (x, y) menjadi (−y, x).","Bayangan P′(x′, y′) = (−y, x), sehingga x′ = −y dan y′ = x. Jadi x = y′ dan y = −x′.","Substitusi ke y = f(x): −x′ = f(y′).","Bayangannya x = −f(y)."],
+r180:["Rotasi 180° memetakan (x, y) menjadi (−x, −y), yaitu pencerminan terhadap titik O.","Bayangan P′(x′, y′) = (−x, −y), sehingga x = −x′ dan y = −y′.","Substitusi ke y = f(x): −y′ = f(−x′).","Bayangannya y = −f(−x)."],
+r270:["Rotasi 270° memetakan (x, y) menjadi (y, −x).","Bayangan P′(x′, y′) = (y, −x), sehingga x′ = y dan y′ = −x. Jadi x = −y′ dan y = x′.","Substitusi ke y = f(x): x′ = f(−y′).","Bayangannya x = f(−y)."]};
+function st2(t){$("#h2s").textContent="Rotasi "+ANG[t]+"° pusat O, "+DIRN[t];$("#st2").innerHTML=S[t].map(s=>`<li>${s}</li>`).join("")}
+chips("#ty2","r90",st2);st2("r90");
+
+/* Contoh */
+const EX=[
+{n:"Bayangan 1",k:"Mencari bayangan",F:P("l:2,-3"),r:"r90",q:"Tentukan bayangan garis y = 2x − 3 oleh rotasi 90° berpusat di O.",s:["Rotasi 90°: (x, y) → (−y, x), sehingga x = y′ dan y = −x′.","Substitusi ke y = 2x − 3: −x′ = 2y′ − 3","2y′ = 3 − x′","Jadi bayangannya y = (3 − x)/2."],c:"Cek: titik (2, 1) menjadi (−1, 2), dan (3 − (−1))/2 = 2 ✓"},
+{n:"Bayangan 2",k:"Mencari bayangan",F:P("k:1,-4,3"),r:"r180",q:"Tentukan bayangan parabola y = x² − 4x + 3 oleh rotasi 180° berpusat di O.",s:["Rotasi 180°: (x, y) → (−x, −y), sehingga x = −x′ dan y = −y′.","Substitusi ke y = x² − 4x + 3: −y′ = (−x′)² − 4(−x′) + 3","−y′ = x′² + 4x′ + 3","Jadi bayangannya y = −x² − 4x − 3."],c:"Cek: puncak (2, −1) menjadi (−2, 1), dan −4 + 8 − 3 = 1 ✓"},
+{n:"Bayangan 3",k:"Mencari bayangan",F:P("k:1,2,-1"),r:"r270",q:"Tentukan bayangan parabola y = x² + 2x − 1 oleh rotasi 270° berpusat di O.",s:["Rotasi 270°: (x, y) → (y, −x), sehingga x = −y′ dan y = x′.","Substitusi ke y = x² + 2x − 1: x′ = (−y′)² + 2(−y′) − 1","x′ = y′² − 2y′ − 1","Jadi bayangannya x = y² − 2y − 1 (parabola mendatar)."],c:"Cek: titik (1, 2) menjadi (2, −1), dan (−1)² − 2(−1) − 1 = 2 ✓"},
+{n:"Cari m",k:"Mencari nilai m",F:P("l:3,4"),r:"r90",q:"Garis y = mx + 4 dirotasi 90° berpusat di O, bayangannya y = −x/3 − 4/3. Tentukan m.",s:["Rotasi 90°: bayangan y = f(x) adalah x = −f(y).","x = −(my + 4), sehingga my = −x − 4 dan y = −(x + 4)/m.","Samakan dengan y = −(x + 4)/3.","Jadi m = 3."],c:"Cek: titik (0, 4) menjadi (−4, 0), dan −(−4 + 4)/3 = 0 ✓"},
+{n:"Cari b",k:"Mencari nilai b",F:P("k:1,6,2"),r:"r180",q:"Parabola y = x² + bx + 2 dirotasi 180° berpusat di O, bayangannya y = −x² + 6x − 2. Tentukan b.",s:["Rotasi 180°: bayangan y = −f(−x).","y = −((−x)² + b(−x) + 2) = −x² + bx − 2","Samakan dengan −x² + 6x − 2, maka b = 6.","Jadi b = 6."],c:"Cek: titik (0, 2) menjadi (0, −2), dan −0 + 0 − 2 = −2 ✓"},
+{n:"Fungsi awal 1",k:"Mencari fungsi awal",F:P("k:1,4,5"),r:"r180",q:"Bayangan suatu fungsi oleh rotasi 180° berpusat di O adalah y = −x² + 4x − 5. Tentukan fungsi awalnya.",s:["Memutar 180° dua kali mengembalikan grafik ke posisi awal, jadi f(x) = −g(−x).","g(−x) = −(−x)² + 4(−x) − 5 = −x² − 4x − 5","f(x) = −(−x² − 4x − 5)","Jadi fungsi awalnya y = x² + 4x + 5."],c:"Cek: −f(−x) = −(x² − 4x + 5) = −x² + 4x − 5 ✓"},
+{n:"Fungsi awal 2",k:"Mencari fungsi awal",F:P("l:2,-2"),r:"r90",q:"Bayangan suatu fungsi oleh rotasi 90° berpusat di O adalah y = −x/2 + 1. Tentukan fungsi awalnya.",s:["Fungsi awal diperoleh dengan memutar bayangan sebesar 270° (kebalikan dari 90°).","Rotasi 270°: x = −y′ dan y = x′. Substitusi ke y = −x/2 + 1: x′ = −(−y′)/2 + 1 = y′/2 + 1","y′ = 2x′ − 2","Jadi fungsi awalnya y = 2x − 2."],c:"Cek: titik (0, −2) menjadi (2, 0) setelah rotasi 90°, dan −2/2 + 1 = 0 ✓"},
+{n:"Fungsi awal 3",k:"Mencari fungsi awal",F:P("k:1,2,3"),r:"r270",q:"Bayangan suatu fungsi oleh rotasi 270° berpusat di O adalah x = y² − 2y + 3. Tentukan fungsi awalnya.",s:["Rotasi 270°: bayangan y = f(x) adalah x = f(−y).","Jadi f(−y) = y² − 2y + 3.","Misalkan t = −y, maka f(t) = t² + 2t + 3.","Jadi fungsi awalnya y = x² + 2x + 3."],c:"Cek: titik (0, 3) menjadi (3, 0), dan 0² − 2(0) + 3 = 3 ✓"}];
+const g2=mk("#c2",EX[0].F,"r90");let ei=0;
+$("#exch").innerHTML=EX.map((e,i)=>`<button class="chip ${i?"":"on"}" data-i="${i}">${e.n}</button>`).join("");
+function play2(){cancelAnimationFrame(g2.raf);g2.t=0;draw(g2);anim(g2,1,2000)}
+function setEx(i){ei=i;const e=EX[i];g2.F=e.F;g2.r=e.r;g2.t=0;$$("#exch .chip").forEach((c,j)=>c.classList.toggle("on",j===i));$("#ext").textContent=e.k;$("#exq").innerHTML="<b>Soal:</b> "+e.q;$("#exst").innerHTML=e.s.map(t=>`<li>${t}</li>`).join("");$("#exk").textContent=e.c;draw(g2)}
+$("#exch").onclick=e=>{if(e.target.dataset.i!==undefined){setEx(+e.target.dataset.i);play2()}};
+$("#exgo").onclick=play2;setEx(0);
+
+/* Latihan */
+const Q=[
+{q:"Garis y = 3x + 1 dirotasi 180° berpusat di O. Bayangannya adalah ...",o:["y = −3x − 1","y = 3x − 1","y = 3x + 1","y = −3x + 1"],a:1,e:"y = −f(−x) = −(−3x + 1) = 3x − 1."},
+{q:"Parabola y = x² − 2x dirotasi 180° berpusat di O. Bayangannya adalah ...",o:["y = −x² + 2x","y = x² + 2x","y = −x² − 2x","y = x² − 2x"],a:2,e:"y = −f(−x) = −((−x)² − 2(−x)) = −x² − 2x."},
+{q:"Garis y = 2x + 4 dirotasi 90° berpusat di O. Bayangannya adalah ...",o:["y = −x/2 − 2","y = x/2 + 2","y = −2x − 4","y = x/2 − 2"],a:0,e:"x = −f(y) = −2y − 4, sehingga y = −(x + 4)/2 = −x/2 − 2."},
+{q:"Garis y = 2x + 4 dirotasi 270° berpusat di O. Bayangannya adalah ...",o:["y = x/2 + 2","y = −x/2 − 2","y = x/2 − 2","y = −x/2 + 2"],a:3,e:"x = f(−y) = −2y + 4, sehingga y = (4 − x)/2 = −x/2 + 2."},
+{q:"Parabola y = x² dirotasi 90° berpusat di O. Bayangannya adalah ...",o:["x = −y²","y = −x²","x = y²","y = x²"],a:0,e:"x = −f(y) = −y²."},
+{q:"Parabola y = x² − 4 dirotasi 270° berpusat di O. Bayangannya adalah ...",o:["x = −y² + 4","x = −y² − 4","x = y² + 4","x = y² − 4"],a:3,e:"x = f(−y) = (−y)² − 4 = y² − 4."},
+{q:"Garis y = 3x + k dirotasi 180° berpusat di O, bayangannya y = 3x − 7. Nilai k adalah ...",o:["−7","7","3","−3"],a:1,e:"y = −f(−x) = −(−3x + k) = 3x − k. Maka −k = −7, sehingga k = 7."},
+{q:"Parabola y = x² + bx + 1 dirotasi 180° berpusat di O, bayangannya y = −x² − 4x − 1. Nilai b adalah ...",o:["4","2","−4","−2"],a:2,e:"y = −((−x)² + b(−x) + 1) = −x² + bx − 1. Maka b = −4."},
+{q:"Bayangan suatu fungsi oleh rotasi 90° berpusat di O adalah x = −y² − 3y − 2. Fungsi awalnya adalah ...",o:["y = x² − 3x + 2","y = −x² − 3x − 2","y = x² + 3x − 2","y = x² + 3x + 2"],a:3,e:"Rotasi 90°: x = −f(y), maka f(y) = y² + 3y + 2, sehingga f(x) = x² + 3x + 2."},
+{q:"Bayangan suatu fungsi oleh rotasi 180° berpusat di O adalah y = −2x + 3. Fungsi awalnya adalah ...",o:["y = 2x − 3","y = −2x + 3","y = −2x − 3","y = 2x + 3"],a:2,e:"f(x) = −g(−x) = −(2x + 3) = −2x − 3."}];
+let sc=0,dn=0;
+function rq(){sc=dn=0;$("#scb").style.display="none";$("#qz").innerHTML=Q.map((q,i)=>`<div class="card" data-i="${i}"><p class="m"><b>${i+1}.</b> ${q.q}</p>${q.o.map((o,j)=>`<button class="op m" data-j="${j}">${"ABCD"[j]}. ${o}</button>`).join("")}<div class="ex m"></div></div>`).join("")}
+$("#qz").onclick=e=>{const b=e.target.closest(".op");if(!b)return;const c=b.closest(".card");if(c.dataset.d)return;c.dataset.d=1;
+const q=Q[+c.dataset.i],j=+b.dataset.j;dn++;if(j===q.a)sc++;
+c.querySelectorAll(".op")[q.a].classList.add("ok");if(j!==q.a)b.classList.add("bad");
+c.querySelector(".ex").innerHTML=(j===q.a?"<b>Benar!</b> ":"<b>Belum tepat.</b> ")+q.e;
+if(dn===Q.length){$("#sc").textContent="Skor kamu: "+sc+" dari "+Q.length;$("#scb").style.display="block"}};
+$("#rq").onclick=()=>{rq();scrollTo(0,0)};rq();
+
+/* Eksplorasi */
+const g3=mk("#c3",P("k:1,-2,-3"),"r90");let M="r90";
+const LB={l:["m","c"],k:["p","q","r"]},DF={l:[2,1],k:[1,-2,-3]};
+chips("#mir","r90",t=>{M=t;cancelAnimationFrame(g3.raf);upd3()});
+function buildCo(){const t=$("#ty").value;$("#co").innerHTML=LB[t].map((n,i)=>`<label>${n}<input type="number" step="any" value="${DF[t][i]}" aria-label="koefisien ${n}"></label>`).join("");$$("#co input").forEach(i=>i.oninput=upd3);upd3()}
+function upd3(){const t=$("#ty").value,c=$$("#co input").map(i=>Number(i.value)||0);
+g3.F={t,c};g3.r=M;g3.t=+$("#st").value/100;$("#vt").textContent=Math.round(g3.t*100);
+$("#cap3").innerHTML="f(x) = "+poly(g3.F)+"<br>"+capH(g3.F,M,g3.t>=.999);draw(g3)}
+$("#ty").onchange=buildCo;$("#st").oninput=()=>{cancelAnimationFrame(g3.raf);upd3()};
+g3.onT=()=>{$("#st").value=Math.round(g3.t*100);$("#vt").textContent=Math.round(g3.t*100);$("#cap3").innerHTML="f(x) = "+poly(g3.F)+"<br>"+capH(g3.F,M,g3.t>=.999)};
+$("#pl").onclick=()=>{g3.t=0;anim(g3,1,1800)};
+buildCo();
+</script></body></html>

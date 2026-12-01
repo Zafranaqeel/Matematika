@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Peluang Kejadian Majemuk — Kelas XII</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0E1B33;
+  --surface:#16234A;
+  --surface-2:#1E2E58;
+  --border:rgba(255,255,255,0.09);
+  --gold:#FFB627;
+  --mint:#06D6A0;
+  --coral:#EF476F;
+  --sky:#5FA8FF;
+  --text:#EEF1F8;
+  --muted:#93A5CB;
+  --font-display:'Fraunces', serif;
+  --font-body:'Plus Jakarta Sans', sans-serif;
+  --font-mono:'JetBrains Mono', monospace;
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  margin:0;
+  background:radial-gradient(ellipse at top, #16234A 0%, var(--bg) 60%);
+  color:var(--text);
+  font-family:var(--font-body);
+  line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+  min-height:100vh;
+  display:flex;flex-direction:column;
+}
+::selection{background:var(--gold);color:#14213D;}
+
+header.topnav{
+  position:sticky;top:0;z-index:50;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 22px;gap:10px;flex-wrap:wrap;
+  background:rgba(10,20,40,0.9);
+  backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--border);
+}
+.brand{
+  font-family:var(--font-display);font-weight:700;font-size:1.15rem;
+  display:flex;align-items:center;gap:8px;
+}
+.brand .dot{color:var(--gold);}
+.brand small{display:block;font-family:var(--font-mono);font-weight:400;font-size:0.65rem;color:var(--muted);}
+nav.links{display:flex;gap:4px;flex-wrap:wrap;}
+nav.links button{
+  background:none;border:none;color:var(--muted);
+  font-family:var(--font-body);font-weight:600;font-size:0.8rem;
+  padding:8px 12px;border-radius:8px;cursor:pointer;
+  transition:all .18s ease;
+}
+nav.links button:hover{color:var(--text);background:var(--surface-2);}
+nav.links button.active{color:var(--bg);background:var(--gold);}
+
+main{max-width:1000px;margin:0 auto;padding:0 20px 60px;flex:1;width:100%;}
+section.view{display:none;animation:fade .3s ease;}
+section.view.active{display:block;}
+@keyframes fade{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+
+.eyebrow{font-family:var(--font-mono);color:var(--mint);text-transform:uppercase;letter-spacing:2px;font-size:0.7rem;margin-bottom:8px;}
+h1,h2,h3,h4{font-family:var(--font-display);font-weight:700;margin:0 0 8px;}
+h1{font-size:clamp(1.8rem,5vw,2.6rem);line-height:1.15;}
+h2{font-size:1.5rem;}
+h3{font-size:1.1rem;}
+p.lede{color:var(--muted);max-width:62ch;}
+.section-head{margin-bottom:22px;padding-top:32px;}
+.badge-kelas{
+  display:inline-block;font-family:var(--font-mono);font-size:0.7rem;
+  background:var(--surface-2);color:var(--gold);padding:4px 12px;border-radius:20px;
+  border:1px solid var(--border);margin-bottom:14px;
+}
+
+.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:22px;margin-bottom:20px;}
+.btn{
+  font-family:var(--font-body);font-weight:700;font-size:0.85rem;
+  padding:11px 20px;border-radius:10px;border:none;cursor:pointer;
+  background:var(--gold);color:#1B1200;transition:transform .15s ease;
+}
+.btn:hover{transform:translateY(-2px);}
+.btn.secondary{background:var(--surface-2);color:var(--text);border:1px solid var(--border);}
+.btn.small{padding:8px 14px;font-size:0.78rem;}
+
+/* ---- DASHBOARD ---- */
+.dashboard-hero{text-align:center;padding:50px 0 20px;}
+.dashboard-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px;margin-top:30px;}
+.dcard{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:26px;cursor:pointer;transition:transform .18s ease, border-color .18s ease;text-align:left;}
+.dcard:hover{transform:translateY(-4px);border-color:var(--gold);}
+.dcard .icon{font-size:2.2rem;margin-bottom:12px;}
+.dcard h3{margin-bottom:6px;font-size:1.05rem;}
+.dcard p{color:var(--muted);font-size:0.85rem;margin:0;}
+
+/* ---- TOGGLE ---- */
+.toggle-row{display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap;}
+.toggle-btn{padding:10px 18px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:var(--muted);font-weight:700;font-size:0.82rem;cursor:pointer;transition:all .15s ease;}
+.toggle-btn.active{background:var(--gold);color:#1B1200;border-color:var(--gold);}
+
+/* ---- VENN ---- */
+.venn-box{background:var(--surface-2);border:2px dashed var(--border);border-radius:16px;min-height:260px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;}
+.venn-box.filled{border-style:solid;}
+.venn-empty-text{color:var(--muted);font-family:var(--font-mono);font-size:0.85rem;text-align:center;padding:20px;}
+.venn-note{font-family:var(--font-mono);font-size:0.8rem;color:var(--muted);text-align:center;margin-top:10px;}
+.venn-note b{color:var(--mint);}
+
+/* ---- CONCEPT ---- */
+.concept-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px;}
+@media(max-width:720px){.concept-grid{grid-template-columns:1fr;}}
+.concept-box{border:1px solid var(--border);border-radius:14px;padding:18px;background:var(--surface);transition:box-shadow .2s, border-color .2s;}
+.concept-box.highlight{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold);}
+.formula{font-family:var(--font-mono);background:var(--surface-2);border-left:3px solid var(--mint);padding:10px 14px;border-radius:6px;margin:10px 0;font-size:0.88rem;overflow-x:auto;}
+
+/* ---- TREE ---- */
+.tree-wrap{background:var(--surface-2);border-radius:16px;padding:20px;}
+.tree-stage-label{font-family:var(--font-mono);font-size:0.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;}
+.tree-stage{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px;}
+.tree-node{flex:1;min-width:150px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px;transition:all .2s ease;}
+.tree-node.on{border-color:var(--mint);box-shadow:0 0 0 1px var(--mint);background:rgba(6,214,160,0.08);}
+.tree-node .lbl{font-weight:700;font-size:0.85rem;margin-bottom:6px;}
+.tree-node .prob{font-family:var(--font-mono);color:var(--gold);font-size:0.9rem;}
+.tree-children{display:flex;gap:8px;margin-top:10px;}
+.tree-child{flex:1;background:var(--bg);border-radius:8px;padding:8px;font-size:0.72rem;font-family:var(--font-mono);text-align:center;}
+.tally-table{width:100%;border-collapse:collapse;margin-top:14px;font-family:var(--font-mono);font-size:0.82rem;}
+.tally-table th,.tally-table td{border:1px solid var(--border);padding:8px 10px;text-align:center;}
+.tally-table th{color:var(--muted);font-weight:600;}
+
+/* ---- CONTOH SOAL ---- */
+.example-item{border-left:3px solid var(--mint);background:var(--surface-2);border-radius:0 10px 10px 0;padding:14px 16px;margin-bottom:14px;}
+.example-item .tag{display:inline-block;font-family:var(--font-mono);font-size:0.65rem;padding:2px 8px;border-radius:20px;background:var(--surface);color:var(--gold);margin-bottom:8px;}
+.example-item h4{margin:0 0 8px;font-size:0.92rem;font-family:var(--font-body);font-weight:700;}
+.example-item .jawab{margin-top:10px;padding-top:10px;border-top:1px dashed var(--border);color:var(--muted);font-size:0.86rem;display:none;}
+.example-item .jawab.show{display:block;}
+.example-item .jawab b{color:var(--mint);}
+
+/* ---- LATIHAN / QUIZ ---- */
+.quiz-progress{font-family:var(--font-mono);font-size:0.76rem;color:var(--muted);margin-bottom:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.opt-btn{display:block;width:100%;text-align:left;padding:12px 16px;margin-bottom:8px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-size:0.9rem;cursor:pointer;transition:background .15s ease;}
+.opt-btn:hover{border-color:var(--gold);}
+.opt-btn.correct{background:rgba(6,214,160,0.18);border-color:var(--mint);}
+.opt-btn.wrong{background:rgba(239,71,111,0.18);border-color:var(--coral);}
+.opt-btn:disabled{cursor:default;}
+.explain{font-size:0.84rem;color:var(--muted);background:var(--surface-2);padding:10px 14px;border-radius:8px;margin-top:8px;display:none;}
+.explain.show{display:block;}
+.badge{display:inline-block;font-family:var(--font-mono);font-size:0.68rem;padding:3px 9px;border-radius:20px;}
+.badge.tipe{background:rgba(95,168,255,.18);color:var(--sky);}
+
+.pgk-opt{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);margin-bottom:8px;cursor:pointer;}
+.pgk-opt input{width:16px;height:16px;accent-color:var(--gold);flex-shrink:0;}
+.pgk-opt.correct{border-color:var(--mint);background:rgba(6,214,160,.15);}
+.pgk-opt.wrong{border-color:var(--coral);background:rgba(239,71,111,.15);}
+
+.bs-row{display:flex;gap:10px;margin-top:14px;}
+.bs-btn{flex:1;padding:12px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-weight:700;cursor:pointer;font-family:var(--font-body);}
+.bs-btn.correct{background:rgba(6,214,160,.2);border-color:var(--mint);}
+.bs-btn.wrong{background:rgba(239,71,111,.2);border-color:var(--coral);}
+.bs-btn:disabled{cursor:default;}
+
+.score-badge{font-family:var(--font-mono);font-size:0.8rem;color:var(--gold);}
+.point-tag{font-family:var(--font-mono);font-size:0.7rem;color:var(--muted);}
+
+footer{
+  text-align:center;padding:22px 20px;color:var(--muted);
+  font-family:var(--font-mono);font-size:0.75rem;border-top:1px solid var(--border);
+}
+footer b{color:var(--gold);}
+</style>
+</head>
+<body>
+
+<header class="topnav">
+  <div class="brand"><span class="dot">⚄</span> Peluang Kejadian Majemuk<br><small>Kelas XII &middot; Matematika Wajib</small></div>
+  <nav class="links" id="navLinks"></nav>
+</header>
+
+<main id="app"></main>
+
+<footer>Dirancang oleh <b>Imam Nurrohmat Zamzamy</b></footer>
+
+<script>
+/* ============ NAV ============ */
+const SECTIONS = [
+  {id:'dashboard', label:'Dashboard'},
+  {id:'lepas', label:'Saling Lepas & Tidak Saling Lepas'},
+  {id:'bebas', label:'Saling Bebas & Bersyarat'},
+  {id:'latihan', label:'Latihan Soal'},
+];
+let state = {
+  view:'dashboard',
+  venn:{mode:null},
+  tree:{mode:null, tally:{MM:0,MB:0,BM:0,BB:0}, total:0},
+  vennQuiz:{index:0, score:0, answered:false},
+  bebasQuiz:{index:0, score:0, answered:false},
+  q3:{index:0, score:0, answered:false, selected:[]},
+};
+
+function renderNav(){
+  const nav = document.getElementById('navLinks');
+  nav.innerHTML = SECTIONS.map(s=>`<button data-nav="${s.id}" class="${state.view===s.id?'active':''}">${s.label}</button>`).join('');
+  nav.querySelectorAll('button').forEach(b=> b.addEventListener('click', ()=> goTo(b.dataset.nav)));
+}
+function goTo(id){
+  state.view = id;
+  renderNav();
+  renderView();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+/* ============ DATA: SALING LEPAS / TIDAK SALING LEPAS ============ */
+const VENN_EXAMPLES = [
+  {
+    tag:'HOTS · Kejadian Saling Lepas',
+    soal:'Sebuah kotak berisi 40 kartu bernomor 1 sampai 40. Diambil satu kartu secara acak. A = kejadian terambil kartu kelipatan 8, B = kejadian terambil kartu kelipatan 9. Selidiki apakah A dan B saling lepas, lalu tentukan P(A∪B)!',
+    pembahasan:'Kelipatan 8 pada 1–40: {8,16,24,32,40} → n(A) = 5. Kelipatan 9: {9,18,27,36} → n(B) = 4. Irisan A∩B berisi kelipatan persekutuan 8 dan 9, yaitu kelipatan 72 — tidak ada dalam rentang 1–40, sehingga <b>A∩B = ∅ (saling lepas)</b>. Maka P(A∪B) = P(A)+P(B) = 5/40 + 4/40 = <b>9/40</b>.'
+  },
+  {
+    tag:'HOTS · Kejadian Tidak Saling Lepas',
+    soal:'Dari satu set kartu bridge (52 kartu), diambil satu kartu secara acak. A = kejadian terambil kartu King, B = kejadian terambil kartu berlambang Hati. Tentukan P(A∪B)!',
+    pembahasan:'n(A) = 4 (King), n(B) = 13 (Hati). Perhatikan bahwa King Hati termasuk anggota A sekaligus B, sehingga A∩B ≠ ∅ (<b>tidak saling lepas</b>), dengan n(A∩B) = 1. Maka P(A∪B) = P(A)+P(B)−P(A∩B) = 4/52 + 13/52 − 1/52 = 16/52 = <b>4/13</b>.'
+  },
+  {
+    tag:'HOTS · Kontekstual',
+    soal:'Dari 40 siswa kelas XII, 18 siswa gemar futsal, 15 siswa gemar basket, dan 6 siswa gemar keduanya. Jika dipilih satu siswa secara acak, tentukan peluang siswa tersebut gemar futsal atau basket, dan jelaskan apakah kejadian ini saling lepas!',
+    pembahasan:'n(Futsal) = 18, n(Basket) = 15, n(keduanya) = 6, sehingga A∩B ≠ ∅ → <b>tidak saling lepas</b> (ada 6 siswa yang gemar keduanya, jadi tidak bisa dijumlahkan langsung). P(A∪B) = (18+15−6)/40 = 27/40.'
+  }
+];
+
+const VENN_LATIHAN = [
+  {q:'Sebuah dadu dilempar sekali. A = muncul mata dadu prima {2,3,5}, B = muncul mata dadu genap {2,4,6}. Tentukan P(A∪B)!',
+   opsi:['1/2','2/3','5/6','1'], jawaban:2,
+   penjelasan:'A∩B = {2} sehingga tidak saling lepas. P(A∪B) = 3/6+3/6−1/6 = 5/6.'},
+  {q:'Kotak berisi bola bernomor 1–20. A = kelipatan 4, B = kelipatan 6. Tentukan P(A∪B)!',
+   opsi:['6/20','7/20','8/20','9/20'], jawaban:1,
+   penjelasan:'Kelipatan 4: {4,8,12,16,20}=5. Kelipatan 6: {6,12,18}=3. Irisan (kelipatan 12): {12}=1. P(A∪B)=(5+3−1)/20=7/20.'},
+  {q:'Dari satu set kartu bridge, A = kartu As, B = kartu Sekop. Tentukan P(A∪B)!',
+   opsi:['1/4','17/52','4/13','1/13'], jawaban:2,
+   penjelasan:'n(A)=4, n(B)=13, irisan (As Sekop)=1. P(A∪B)=(4+13−1)/52=16/52=4/13.'},
+  {q:'Dua dadu dilempar bersamaan. A = jumlah mata dadu 3, B = jumlah mata dadu 10. Tentukan P(A∪B)!',
+   opsi:['2/36','3/36','5/36','6/36'], jawaban:2,
+   penjelasan:'Jumlah 3: {(1,2),(2,1)}=2. Jumlah 10: {(4,6),(5,5),(6,4)}=3. Tidak mungkin jumlah bernilai 3 dan 10 sekaligus → saling lepas. P(A∪B)=(2+3)/36=5/36.'},
+  {q:'Dari survei 50 karyawan: 20 suka kopi, 25 suka teh, 10 suka keduanya. Peluang seorang karyawan (acak) suka kopi atau teh adalah...',
+   opsi:['1/2','3/5','4/5','7/10'], jawaban:3,
+   penjelasan:'P(A∪B) = (20+25−10)/50 = 35/50 = 7/10.'},
+];
+
+/* ============ DATA: SALING BEBAS / BERSYARAT ============ */
+const BEBAS_EXAMPLES = [
+  {
+    tag:'HOTS · Kejadian Saling Bebas',
+    soal:'Sebuah koin dan sebuah dadu dilempar bersamaan. Tentukan peluang muncul sisi Gambar pada koin dan mata dadu lebih dari 4. Jelaskan mengapa kedua kejadian tersebut saling bebas!',
+    pembahasan:'P(Gambar) = 1/2, P(dadu > 4) = P({5,6}) = 2/6 = 1/3. Hasil koin tidak memengaruhi hasil dadu, sehingga kedua kejadian <b>saling bebas</b>. P(A∩B) = P(A) × P(B) = 1/2 × 1/3 = <b>1/6</b>.'
+  },
+  {
+    tag:'HOTS · Peluang Bersyarat',
+    soal:'Sebuah kotak berisi 8 bola: 5 merah dan 3 putih. Diambil dua bola berturut-turut tanpa pengembalian. Tentukan peluang bola kedua berwarna merah, jika diketahui bola pertama yang terambil berwarna merah!',
+    pembahasan:'Setelah 1 bola merah diambil, tersisa 4 merah dari 7 bola total (karena tanpa pengembalian, kejadian ini <b>bersyarat/tidak bebas</b>). P(Merah kedua | Merah pertama) = <b>4/7</b>.'
+  },
+  {
+    tag:'HOTS · Membuktikan Independensi',
+    soal:'Dari survei 100 siswa: 60 siswa suka Matematika, 50 siswa suka Fisika, dan 30 siswa suka keduanya. Selidiki apakah kejadian "suka Matematika" dan "suka Fisika" saling bebas!',
+    pembahasan:'P(Mat) = 0,6, P(Fis) = 0,5, sehingga P(Mat) × P(Fis) = 0,3. Sementara itu P(Mat∩Fis) aktual = 30/100 = 0,3. Karena P(Mat∩Fis) = P(Mat) × P(Fis), maka kedua kejadian tersebut <b>saling bebas</b> secara statistik, meskipun tampak berkaitan secara konteks.'
+  }
+];
+
+const BEBAS_LATIHAN = [
+  {q:'Dua dadu dilempar bersamaan (saling bebas). Peluang dadu pertama angka 6 dan dadu kedua angka genap adalah...',
+   opsi:['1/36','1/12','1/6','1/4'], jawaban:1,
+   penjelasan:'P = P(6) × P(genap) = 1/6 × 3/6 = 1/12.'},
+  {q:'Kotak berisi 4 kelereng merah dan 6 biru. Diambil 2 kelereng berturut-turut tanpa pengembalian. Peluang kelereng kedua biru, jika kelereng pertama merah, adalah...',
+   opsi:['3/5','2/3','5/9','6/10'], jawaban:1,
+   penjelasan:'Sisa setelah 1 merah diambil: 3 merah + 6 biru = 9 total. P(biru kedua | merah pertama) = 6/9 = 2/3.'},
+  {q:'Sebuah keluarga punya 2 anak (kelahiran saling bebas, masing-masing peluang 1/2 laki-laki). Diketahui anak pertama laki-laki. Peluang keduanya laki-laki adalah...',
+   opsi:['1/4','1/3','1/2','2/3'], jawaban:2,
+   penjelasan:'Karena kelahiran anak saling bebas, P(anak kedua = laki-laki | anak pertama = laki-laki) = P(laki-laki) = 1/2.'},
+  {q:'Diketahui P(A)=0,4, P(B)=0,5, dan P(A∩B)=0,2. Apakah A dan B saling bebas?',
+   opsi:['Ya, karena P(A)×P(B) = P(A∩B)','Tidak, karena P(A∩B) ≠ 0','Ya, karena P(A∪B) = 0,7','Tidak, karena P(A) ≠ P(B)'], jawaban:0,
+   penjelasan:'P(A)×P(B) = 0,4×0,5 = 0,2 = P(A∩B), sehingga memenuhi syarat kejadian saling bebas.'},
+  {q:'Dua kartu diambil berturut-turut tanpa pengembalian dari 52 kartu. Peluang kartu kedua As, jika kartu pertama As, adalah...',
+   opsi:['4/51','1/17','1/13','3/52'], jawaban:1,
+   penjelasan:'Sisa As setelah 1 diambil = 3 dari 51 kartu total. 3/51 = 1/17.'},
+];
+
+/* ============ DATA: LATIHAN CAMPURAN (MENU 3) ============ */
+const QUIZ3 = [
+  {type:'pg', q:'Dua kejadian A dan B dikatakan saling lepas apabila...',
+   opsi:['A∩B = ∅','A∩B = S','P(A) = P(B)','A∪B = ∅'], jawaban:0,
+   penjelasan:'Saling lepas berarti tidak ada anggota yang beririsan, yaitu A∩B = ∅.'},
+  {type:'pg', q:'Rumus peluang gabungan dua kejadian yang TIDAK saling lepas adalah...',
+   opsi:['P(A) + P(B)','P(A) + P(B) − P(A∩B)','P(A) × P(B)','P(A) − P(B)'], jawaban:1,
+   penjelasan:'Karena ada irisan, irisan tersebut dikurangkan agar tidak dihitung dua kali.'},
+  {type:'pg', q:'Dua dadu dilempar. Peluang jumlah mata dadu 4 atau 9 adalah...',
+   opsi:['5/36','6/36','7/36','8/36'], jawaban:2,
+   penjelasan:'Jumlah 4: 3 cara, jumlah 9: 4 cara, keduanya tak mungkin terjadi bersamaan (saling lepas). Total = 7/36.'},
+  {type:'pg', q:'Dua kejadian A dan B dikatakan saling bebas jika...',
+   opsi:['P(A∩B) = P(A) + P(B)','P(A∩B) = P(A) × P(B)','P(A|B) = P(B)','P(A∪B) = 1'], jawaban:1,
+   penjelasan:'Syarat kejadian saling bebas adalah P(A∩B) = P(A) × P(B).'},
+  {type:'pgk', q:'Manakah pernyataan berikut yang BENAR mengenai kejadian saling lepas? (pilih semua yang benar)',
+   opsi:['A∩B = ∅','P(A∩B) = 0','P(A∪B) = P(A) + P(B)','P(A∪B) = P(A) × P(B)','A dan B tidak mungkin terjadi bersamaan'],
+   jawaban:[0,1,2,4],
+   penjelasan:'Kejadian saling lepas: irisannya kosong (a), sehingga peluang irisannya 0 (b), rumus gabungannya tanpa pengurangan irisan (c), dan keduanya tak dapat terjadi bersamaan (e). Opsi (d) adalah rumus untuk kejadian saling bebas, bukan saling lepas.'},
+  {type:'pgk', q:'Manakah pasangan kejadian berikut yang merupakan kejadian SALING LEPAS? (pilih semua yang benar)',
+   opsi:['Muncul mata dadu ganjil dan genap pada satu lemparan dadu','Terambil kartu As dan kartu Sekop dari satu set kartu bridge','Muncul sisi Angka dan sisi Gambar pada satu lemparan koin','Terambil kelipatan 2 dan kelipatan 3 dari bilangan 1–20'],
+   jawaban:[0,2],
+   penjelasan:'Ganjil-genap (a) dan Angka-Gambar (c) tidak mungkin terjadi bersamaan → saling lepas. As-Sekop (b) beririsan di "As Sekop", dan kelipatan 2-3 (d) beririsan di kelipatan 6, sehingga keduanya tidak saling lepas.'},
+  {type:'pgk', q:'Manakah pernyataan yang BENAR mengenai kejadian saling bebas? (pilih semua yang benar)',
+   opsi:['P(A∩B) = P(A) × P(B)','P(A|B) = P(A)','Hasil kejadian A memengaruhi peluang kejadian B','Melempar dua dadu bersamaan termasuk kejadian saling bebas'],
+   jawaban:[0,1,3],
+   penjelasan:'Ciri kejadian saling bebas: P(A∩B)=P(A)×P(B) (a), P(A|B)=P(A) karena B tidak memengaruhi A (b), dan melempar dua dadu bersamaan adalah contoh klasik kejadian saling bebas (d). Pernyataan (c) salah karena pada kejadian saling bebas, A justru TIDAK memengaruhi B.'},
+  {type:'bs', q:'Kejadian saling lepas dan kejadian saling bebas adalah dua istilah yang sama dalam peluang.',
+   jawaban:false,
+   penjelasan:'Keduanya berbeda: saling lepas berkaitan dengan irisan yang kosong (A∩B=∅), sedangkan saling bebas berkaitan dengan independensi peluang (P(A∩B)=P(A)×P(B)).'},
+  {type:'bs', q:'Jika dua kejadian saling lepas dan masing-masing memiliki peluang lebih dari 0, maka keduanya TIDAK mungkin sekaligus saling bebas.',
+   jawaban:true,
+   penjelasan:'Jika saling lepas maka P(A∩B)=0. Jika sekaligus saling bebas maka P(A∩B)=P(A)×P(B)>0 (karena keduanya >0) — ini kontradiksi. Jadi pernyataan ini benar.'},
+  {type:'bs', q:'Pengambilan 2 kartu dari satu set kartu bridge tanpa pengembalian merupakan kejadian yang saling bebas.',
+   jawaban:false,
+   penjelasan:'Karena tanpa pengembalian, komposisi kartu berubah setelah pengambilan pertama, sehingga kejadian tersebut bersyarat (tidak bebas), bukan saling bebas.'},
+];
+
+/* ============ RENDER ROUTER ============ */
+function renderView(){
+  const app = document.getElementById('app');
+  app.innerHTML = ({
+    dashboard: viewDashboard(),
+    lepas: viewLepas(),
+    bebas: viewBebas(),
+    latihan: viewLatihan3(),
+  })[state.view];
+
+  if(state.view==='lepas'){ initVennExamples(); initVennQuiz(); }
+  if(state.view==='bebas'){ initTree(); initBebasExamples(); initBebasQuiz(); }
+  if(state.view==='latihan'){ initQuiz3(); }
+}
+
+/* ============ DASHBOARD ============ */
+function viewDashboard(){
+  return `
+  <section class="view active">
+    <div class="dashboard-hero">
+      <div class="badge-kelas">Kelas XII &middot; Fase F</div>
+      <h1>Peluang Kejadian Majemuk</h1>
+      <p class="lede" style="margin:0 auto;">Pahami kejadian saling lepas &amp; tidak saling lepas, serta kejadian saling bebas &amp; bersyarat — lewat simulasi visual, contoh soal HOTS, dan latihan interaktif.</p>
+    </div>
+    <div class="dashboard-cards">
+      <div class="dcard" onclick="goTo('lepas')">
+        <div class="icon">⊙⊙</div>
+        <h3>Saling Lepas &amp; Tidak Saling Lepas</h3>
+        <p>Simulasi diagram Venn, konsep &amp; rumus, 3 contoh soal HOTS, dan 5 soal latihan.</p>
+      </div>
+      <div class="dcard" onclick="goTo('bebas')">
+        <div class="icon">🎲</div>
+        <h3>Saling Bebas &amp; Bersyarat</h3>
+        <p>Simulasi diagram pohon peluang, konsep &amp; rumus, 3 contoh soal HOTS, dan 5 soal latihan.</p>
+      </div>
+      <div class="dcard" onclick="goTo('latihan')">
+        <div class="icon">📝</div>
+        <h3>Latihan Soal</h3>
+        <p>Soal campuran: Pilihan Ganda, PG Kompleks, dan Benar-Salah. Skor maksimal 100.</p>
+      </div>
+    </div>
+  </section>`;
+}
+
+/* ============ MENU 1: SALING LEPAS / TIDAK SALING LEPAS ============ */
+function svgLepasTerpisah(){
+  return `<svg viewBox="0 0 360 220" width="100%" style="max-width:380px;">
+    <circle cx="95" cy="105" r="62" fill="#FFB627" opacity="0.55"/>
+    <circle cx="265" cy="105" r="62" fill="#5FA8FF" opacity="0.55"/>
+    <text x="87" y="110" fill="#0E1B33" font-family="JetBrains Mono" font-weight="700" font-size="16" text-anchor="middle">A</text>
+    <text x="257" y="110" fill="#0E1B33" font-family="JetBrains Mono" font-weight="700" font-size="16" text-anchor="middle">B</text>
+    <text x="180" y="108" fill="#93A5CB" font-family="JetBrains Mono" font-size="12" text-anchor="middle">tidak ada irisan</text>
+    <text x="180" y="205" fill="#93A5CB" font-family="JetBrains Mono" font-size="12" text-anchor="middle">A ∩ B = ∅</text>
+  </svg>`;
+}
+function svgTidakLepasIrisan(){
+  return `<svg viewBox="0 0 320 220" width="100%" style="max-width:340px;">
+    <circle cx="135" cy="110" r="80" fill="#FFB627" opacity="0.5"/>
+    <circle cx="195" cy="110" r="80" fill="#5FA8FF" opacity="0.5"/>
+    <clipPath id="clipA"><circle cx="135" cy="110" r="80"/></clipPath>
+    <circle cx="195" cy="110" r="80" fill="#06D6A0" opacity="0.85" clip-path="url(#clipA)">
+      <animate attributeName="opacity" values="0.5;0.95;0.5" dur="1.6s" repeatCount="indefinite"/>
+    </circle>
+    <text x="95" y="55" fill="#EEF1F8" font-family="JetBrains Mono" font-size="14">A</text>
+    <text x="230" y="55" fill="#EEF1F8" font-family="JetBrains Mono" font-size="14">B</text>
+    <text x="163" y="115" fill="#0E1B33" font-family="JetBrains Mono" font-weight="700" font-size="11" text-anchor="middle">A∩B</text>
+    <text x="165" y="205" fill="#93A5CB" font-family="JetBrains Mono" font-size="12" text-anchor="middle">A ∩ B ≠ ∅ (menyala)</text>
+  </svg>`;
+}
+
+function viewLepas(){
+  return `
+  <section class="view active">
+    <div class="section-head">
+      <div class="eyebrow">Menu 1</div>
+      <h2>Kejadian Saling Lepas &amp; Tidak Saling Lepas</h2>
+      <p class="lede">Klik salah satu tombol untuk melihat gambaran diagram Venn-nya.</p>
+    </div>
+
+    <div class="card">
+      <div class="toggle-row">
+        <button class="toggle-btn" id="btnLepas" onclick="setVennMode('lepas')">Kejadian Saling Lepas</button>
+        <button class="toggle-btn" id="btnTidakLepas" onclick="setVennMode('tidak')">Kejadian Tidak Saling Lepas</button>
+      </div>
+      <div class="venn-box" id="vennBox">
+        <div class="venn-empty-text">Pilih salah satu jenis kejadian di atas untuk menampilkan diagram Venn.</div>
+      </div>
+      <div class="venn-note" id="vennNote"></div>
+    </div>
+
+    <div class="concept-grid">
+      <div class="concept-box" id="conceptLepas">
+        <h3>Kejadian Saling Lepas</h3>
+        <p style="color:var(--muted); font-size:0.88rem;">Dua kejadian tidak memiliki anggota yang sama (A∩B = ∅), sehingga tidak mungkin terjadi bersamaan.</p>
+        <div class="formula">P(A∪B) = P(A) + P(B)</div>
+      </div>
+      <div class="concept-box" id="conceptTidak">
+        <h3>Kejadian Tidak Saling Lepas</h3>
+        <p style="color:var(--muted); font-size:0.88rem;">Dua kejadian memiliki anggota yang sama (A∩B ≠ ∅), sehingga irisannya harus dikurangkan agar tidak dihitung dua kali.</p>
+        <div class="formula">P(A∪B) = P(A) + P(B) − P(A∩B)</div>
+      </div>
+    </div>
+
+    <div class="section-head">
+      <div class="eyebrow">Contoh Soal &amp; Pembahasan</div>
+      <h2>3 Soal HOTS</h2>
+    </div>
+    <div id="vennExamples"></div>
+
+    <div class="section-head">
+      <div class="eyebrow">Latihan</div>
+      <h2>5 Soal Latihan</h2>
+    </div>
+    <div class="card" id="vennQuizCard"></div>
+  </section>`;
+}
+
+function setVennMode(mode){
+  state.venn.mode = mode;
+  document.getElementById('btnLepas').classList.toggle('active', mode==='lepas');
+  document.getElementById('btnTidakLepas').classList.toggle('active', mode==='tidak');
+  const box = document.getElementById('vennBox');
+  const note = document.getElementById('vennNote');
+  box.classList.add('filled');
+  if(mode==='lepas'){
+    box.innerHTML = svgLepasTerpisah();
+    note.innerHTML = '<b>A dan B terpisah</b> — tidak ada irisan, sehingga A ∩ B = ∅.';
+  } else {
+    box.innerHTML = svgTidakLepasIrisan();
+    note.innerHTML = '<b>A dan B beririsan</b> — bagian yang menyala adalah A ∩ B, harus dikurangkan saat menghitung P(A∪B).';
+  }
+  document.getElementById('conceptLepas').classList.toggle('highlight', mode==='lepas');
+  document.getElementById('conceptTidak').classList.toggle('highlight', mode==='tidak');
+}
+
+function initVennExamples(){
+  document.getElementById('vennExamples').innerHTML = VENN_EXAMPLES.map((ex,i)=>`
+    <div class="example-item">
+      <span class="tag">${ex.tag}</span>
+      <h4>Soal ${i+1}. ${ex.soal}</h4>
+      <button class="btn small secondary" onclick="togglePembahasan('vex${i}')">Lihat Pembahasan</button>
+      <div class="jawab" id="vex${i}"><b>Pembahasan:</b> ${ex.pembahasan}</div>
+    </div>
+  `).join('');
+}
+function togglePembahasan(id){
+  document.getElementById(id).classList.toggle('show');
+}
+
+function initVennQuiz(){
+  state.vennQuiz = {index:0, score:0, answered:false};
+  renderVennQuiz();
+}
+function renderVennQuiz(){
+  const wrap = document.getElementById('vennQuizCard');
+  const s = state.vennQuiz;
+  if(s.index >= VENN_LATIHAN.length){
+    wrap.innerHTML = `<h3>Selesai! Skor: ${s.score} / ${VENN_LATIHAN.length}</h3>
+      <p class="lede">${s.score===VENN_LATIHAN.length?'Sempurna! Pemahamanmu tentang saling lepas & tidak saling lepas sudah matang.':'Bagus, coba ulangi untuk memantapkan pemahaman.'}</p>
+      <button class="btn" onclick="initVennQuiz()">Ulangi Latihan</button>`;
+    return;
+  }
+  const q = VENN_LATIHAN[s.index];
+  wrap.innerHTML = `
+    <div class="quiz-progress">Soal ${s.index+1} dari ${VENN_LATIHAN.length} &middot; Skor: ${s.score}</div>
+    <h3>${q.q}</h3>
+    <div id="vOpts">${q.opsi.map((o,i)=>`<button class="opt-btn" onclick="answerVennQuiz(${i})">${o}</button>`).join('')}</div>
+    <div class="explain" id="vExplain">${q.penjelasan}</div>
+    <div style="margin-top:12px; display:${s.answered?'block':'none'};" id="vNextWrap">
+      <button class="btn small" onclick="nextVennQuiz()">${s.index+1<VENN_LATIHAN.length?'Soal Berikutnya':'Lihat Hasil'}</button>
+    </div>`;
+}
+function answerVennQuiz(i){
+  const s = state.vennQuiz;
+  if(s.answered) return;
+  s.answered = true;
+  const q = VENN_LATIHAN[s.index];
+  const btns = document.querySelectorAll('#vOpts .opt-btn');
+  btns.forEach(b=>b.disabled=true);
+  if(i===q.jawaban){ btns[i].classList.add('correct'); s.score++; }
+  else{ btns[i].classList.add('wrong'); btns[q.jawaban].classList.add('correct'); }
+  document.getElementById('vExplain').classList.add('show');
+  document.getElementById('vNextWrap').style.display='block';
+}
+function nextVennQuiz(){
+  state.vennQuiz.index++;
+  state.vennQuiz.answered=false;
+  renderVennQuiz();
+}
+
+/* ============ MENU 2: SALING BEBAS / BERSYARAT ============ */
+function viewBebas(){
+  return `
+  <section class="view active">
+    <div class="section-head">
+      <div class="eyebrow">Menu 2</div>
+      <h2>Kejadian Saling Bebas &amp; Bersyarat</h2>
+      <p class="lede">Klik salah satu tombol untuk melihat gambaran diagram pohon peluangnya.</p>
+    </div>
+
+    <div class="card">
+      <div class="toggle-row">
+        <button class="toggle-btn" id="btnBebas" onclick="setTreeMode('bebas')">Kejadian Saling Bebas</button>
+        <button class="toggle-btn" id="btnBersyarat" onclick="setTreeMode('bersyarat')">Kejadian Bersyarat (Tidak Bebas)</button>
+      </div>
+      <div id="treeArea">
+        <div class="venn-box"><div class="venn-empty-text">Pilih salah satu jenis kejadian di atas untuk menampilkan diagram pohon peluang.</div></div>
+      </div>
+    </div>
+
+    <div class="concept-grid">
+      <div class="concept-box" id="conceptBebas">
+        <h3>Kejadian Saling Bebas</h3>
+        <p style="color:var(--muted); font-size:0.88rem;">Terjadinya kejadian A tidak memengaruhi peluang kejadian B.</p>
+        <div class="formula">P(A∩B) = P(A) × P(B)<br>P(A|B) = P(A)</div>
+      </div>
+      <div class="concept-box" id="conceptBersyarat">
+        <h3>Kejadian Bersyarat (Tidak Bebas)</h3>
+        <p style="color:var(--muted); font-size:0.88rem;">Peluang kejadian A berubah tergantung apakah kejadian B sudah terjadi.</p>
+        <div class="formula">P(A|B) = P(A∩B) / P(B)<br>P(A∩B) = P(B) × P(A|B)</div>
+      </div>
+    </div>
+
+    <div class="section-head">
+      <div class="eyebrow">Contoh Soal &amp; Pembahasan</div>
+      <h2>3 Soal HOTS</h2>
+    </div>
+    <div id="bebasExamples"></div>
+
+    <div class="section-head">
+      <div class="eyebrow">Latihan</div>
+      <h2>5 Soal Latihan</h2>
+    </div>
+    <div class="card" id="bebasQuizCard"></div>
+  </section>`;
+}
+
+function initTree(){ /* handlers bound via onclick attributes */ }
+
+function setTreeMode(mode){
+  state.tree.mode = mode;
+  state.tree.tally = {MM:0,MB:0,BM:0,BB:0};
+  state.tree.total = 0;
+  document.getElementById('btnBebas').classList.toggle('active', mode==='bebas');
+  document.getElementById('btnBersyarat').classList.toggle('active', mode==='bersyarat');
+  document.getElementById('conceptBebas').classList.toggle('highlight', mode==='bebas');
+  document.getElementById('conceptBersyarat').classList.toggle('highlight', mode==='bersyarat');
+  renderTree();
+}
+
+function renderTree(){
+  const area = document.getElementById('treeArea');
+  const mode = state.tree.mode;
+  if(mode==='bebas'){
+    area.innerHTML = `
+      <div class="tree-wrap">
+        <div class="tree-stage-label">Tahap 1 — Lempar Koin</div>
+        <div class="tree-stage">
+          <div class="tree-node" id="tn-A1"><div class="lbl">Angka</div><div class="prob">P = 1/2</div></div>
+          <div class="tree-node" id="tn-G1"><div class="lbl">Gambar</div><div class="prob">P = 1/2</div></div>
+        </div>
+        <div class="tree-stage-label">Tahap 2 — Lempar Dadu (tidak bergantung tahap 1)</div>
+        <div class="tree-stage">
+          <div class="tree-node" id="tn-A2"><div class="lbl">Mata dadu genap {2,4,6}</div><div class="prob">P = 1/2</div></div>
+          <div class="tree-node" id="tn-G2"><div class="lbl">Mata dadu ganjil {1,3,5}</div><div class="prob">P = 1/2</div></div>
+        </div>
+        <p style="color:var(--mint); font-size:0.82rem; font-family:var(--font-mono);">Peluang tahap 2 SAMA meski hasil tahap 1 berbeda → SALING BEBAS.</p>
+      </div>`;
+  } else if(mode==='bersyarat'){
+    area.innerHTML = `
+      <div class="tree-wrap">
+        <div class="tree-stage-label">Tahap 1 — Bola Pertama (kotak: 5 Merah, 3 Biru)</div>
+        <div class="tree-stage">
+          <div class="tree-node" id="tn-A1"><div class="lbl">Merah</div><div class="prob">P = 5/8</div></div>
+          <div class="tree-node" id="tn-G1"><div class="lbl">Biru</div><div class="prob">P = 3/8</div></div>
+        </div>
+        <div class="tree-stage-label">Tahap 2 — Bola Kedua (tanpa pengembalian, bergantung tahap 1)</div>
+        <div class="tree-stage">
+          <div class="tree-node" id="tn-A2"><div class="lbl">Jika tahap 1 = Merah</div><div class="prob" style="font-size:0.78rem;">P(Merah)=4/7 &middot; P(Biru)=3/7</div></div>
+          <div class="tree-node" id="tn-G2"><div class="lbl">Jika tahap 1 = Biru</div><div class="prob" style="font-size:0.78rem;">P(Merah)=5/7 &middot; P(Biru)=2/7</div></div>
+        </div>
+        <p style="color:var(--coral); font-size:0.82rem; font-family:var(--font-mono);">Peluang tahap 2 BERBEDA tergantung hasil tahap 1 → BERSYARAT (TIDAK BEBAS).</p>
+      </div>`;
+  }
+}
+
+function initBebasExamples(){
+  document.getElementById('bebasExamples').innerHTML = BEBAS_EXAMPLES.map((ex,i)=>`
+    <div class="example-item">
+      <span class="tag">${ex.tag}</span>
+      <h4>Soal ${i+1}. ${ex.soal}</h4>
+      <button class="btn small secondary" onclick="togglePembahasan('bex${i}')">Lihat Pembahasan</button>
+      <div class="jawab" id="bex${i}"><b>Pembahasan:</b> ${ex.pembahasan}</div>
+    </div>
+  `).join('');
+}
+
+function initBebasQuiz(){
+  state.bebasQuiz = {index:0, score:0, answered:false};
+  renderBebasQuiz();
+}
+function renderBebasQuiz(){
+  const wrap = document.getElementById('bebasQuizCard');
+  const s = state.bebasQuiz;
+  if(s.index >= BEBAS_LATIHAN.length){
+    wrap.innerHTML = `<h3>Selesai! Skor: ${s.score} / ${BEBAS_LATIHAN.length}</h3>
+      <p class="lede">${s.score===BEBAS_LATIHAN.length?'Sempurna! Kamu paham betul perbedaan saling bebas dan bersyarat.':'Bagus, coba ulangi untuk memantapkan pemahaman.'}</p>
+      <button class="btn" onclick="initBebasQuiz()">Ulangi Latihan</button>`;
+    return;
+  }
+  const q = BEBAS_LATIHAN[s.index];
+  wrap.innerHTML = `
+    <div class="quiz-progress">Soal ${s.index+1} dari ${BEBAS_LATIHAN.length} &middot; Skor: ${s.score}</div>
+    <h3>${q.q}</h3>
+    <div id="bOpts">${q.opsi.map((o,i)=>`<button class="opt-btn" onclick="answerBebasQuiz(${i})">${o}</button>`).join('')}</div>
+    <div class="explain" id="bExplain">${q.penjelasan}</div>
+    <div style="margin-top:12px; display:${s.answered?'block':'none'};" id="bNextWrap">
+      <button class="btn small" onclick="nextBebasQuiz()">${s.index+1<BEBAS_LATIHAN.length?'Soal Berikutnya':'Lihat Hasil'}</button>
+    </div>`;
+}
+function answerBebasQuiz(i){
+  const s = state.bebasQuiz;
+  if(s.answered) return;
+  s.answered = true;
+  const q = BEBAS_LATIHAN[s.index];
+  const btns = document.querySelectorAll('#bOpts .opt-btn');
+  btns.forEach(b=>b.disabled=true);
+  if(i===q.jawaban){ btns[i].classList.add('correct'); s.score++; }
+  else{ btns[i].classList.add('wrong'); btns[q.jawaban].classList.add('correct'); }
+  document.getElementById('bExplain').classList.add('show');
+  document.getElementById('bNextWrap').style.display='block';
+}
+function nextBebasQuiz(){
+  state.bebasQuiz.index++;
+  state.bebasQuiz.answered=false;
+  renderBebasQuiz();
+}
+
+/* ============ MENU 3: LATIHAN CAMPURAN (SKOR MAKS 100) ============ */
+const POIN_PER_SOAL = 10; // 10 soal x 10 = 100
+
+function viewLatihan3(){
+  return `
+  <section class="view active">
+    <div class="section-head">
+      <div class="eyebrow">Menu 3</div>
+      <h2>Latihan Soal Campuran</h2>
+      <p class="lede">10 soal: Pilihan Ganda, PG Kompleks, dan Benar-Salah. Setiap soal bernilai 10 poin — skor maksimal 100.</p>
+    </div>
+    <div class="card" id="quiz3Card"></div>
+  </section>`;
+}
+
+function initQuiz3(){
+  state.q3 = {index:0, score:0, answered:false, selected:[]};
+  renderQuiz3();
+}
+
+function renderQuiz3(){
+  const wrap = document.getElementById('quiz3Card');
+  const s = state.q3;
+  if(s.index >= QUIZ3.length){
+    wrap.innerHTML = `
+      <h3>Latihan Selesai! 🎉</h3>
+      <div class="score-badge" style="font-size:1.4rem;">Skor Akhir: ${s.score} / 100</div>
+      <p class="lede" style="margin-top:10px;">${s.score>=80?'Luar biasa! Pemahamanmu tentang kejadian majemuk sudah sangat baik.': s.score>=60?'Bagus, tapi masih ada beberapa konsep yang perlu diperkuat.':'Yuk pelajari lagi Menu 1 dan Menu 2, lalu coba lagi latihan ini.'}</p>
+      <button class="btn" onclick="initQuiz3()">Ulangi Latihan</button>`;
+    return;
+  }
+  const q = QUIZ3[s.index];
+  const tipeLabel = q.type==='pg' ? 'Pilihan Ganda' : q.type==='pgk' ? 'PG Kompleks' : 'Benar / Salah';
+  let bodyHTML = '';
+
+  if(q.type==='pg'){
+    bodyHTML = `<div id="q3Opts">${q.opsi.map((o,i)=>`<button class="opt-btn" onclick="answerQuiz3Pg(${i})">${o}</button>`).join('')}</div>`;
+  } else if(q.type==='pgk'){
+    bodyHTML = `
+      <div id="q3Opts">${q.opsi.map((o,i)=>`
+        <label class="pgk-opt" id="pgkOpt${i}">
+          <input type="checkbox" value="${i}" onchange="toggleQ3Selected(${i})" ${s.answered?'disabled':''}>
+          <span>${o}</span>
+        </label>`).join('')}</div>
+      <div style="margin-top:10px; display:${s.answered?'none':'block'};">
+        <button class="btn small" onclick="answerQuiz3Pgk()">Periksa Jawaban</button>
+      </div>`;
+  } else if(q.type==='bs'){
+    bodyHTML = `
+      <div class="bs-row" id="q3Opts">
+        <button class="bs-btn" onclick="answerQuiz3Bs(true)">BENAR</button>
+        <button class="bs-btn" onclick="answerQuiz3Bs(false)">SALAH</button>
+      </div>`;
+  }
+
+  wrap.innerHTML = `
+    <div class="quiz-progress">
+      Soal ${s.index+1} dari ${QUIZ3.length}
+      <span class="badge tipe">${tipeLabel}</span>
+      <span class="point-tag">10 poin</span>
+      <span style="margin-left:auto;" class="score-badge">Skor: ${s.score}/100</span>
+    </div>
+    <h3>${q.q}</h3>
+    ${bodyHTML}
+    <div class="explain" id="q3Explain">${q.penjelasan}</div>
+    <div style="margin-top:12px; display:${s.answered?'block':'none'};" id="q3NextWrap">
+      <button class="btn small" onclick="nextQuiz3()">${s.index+1<QUIZ3.length?'Soal Berikutnya':'Lihat Hasil'}</button>
+    </div>`;
+}
+
+function toggleQ3Selected(i){
+  const s = state.q3;
+  const idx = s.selected.indexOf(i);
+  if(idx===-1) s.selected.push(i); else s.selected.splice(idx,1);
+}
+
+function lockQuiz3(){
+  state.q3.answered = true;
+  document.getElementById('q3Explain').classList.add('show');
+  document.getElementById('q3NextWrap').style.display='block';
+}
+
+function answerQuiz3Pg(i){
+  const s = state.q3;
+  if(s.answered) return;
+  const q = QUIZ3[s.index];
+  const btns = document.querySelectorAll('#q3Opts .opt-btn');
+  btns.forEach(b=>b.disabled=true);
+  if(i===q.jawaban){ btns[i].classList.add('correct'); s.score += POIN_PER_SOAL; }
+  else{ btns[i].classList.add('wrong'); btns[q.jawaban].classList.add('correct'); }
+  lockQuiz3();
+}
+
+function answerQuiz3Pgk(){
+  const s = state.q3;
+  if(s.answered) return;
+  const q = QUIZ3[s.index];
+  const correctSet = q.jawaban.slice().sort().join(',');
+  const selectedSet = s.selected.slice().sort().join(',');
+  const isCorrect = correctSet === selectedSet;
+  q.opsi.forEach((o,i)=>{
+    const el = document.getElementById('pgkOpt'+i);
+    const isSelected = s.selected.includes(i);
+    const isRightAnswer = q.jawaban.includes(i);
+    el.querySelector('input').disabled = true;
+    if(isRightAnswer) el.classList.add('correct');
+    else if(isSelected && !isRightAnswer) el.classList.add('wrong');
+  });
+  if(isCorrect) s.score += POIN_PER_SOAL;
+  lockQuiz3();
+}
+
+function answerQuiz3Bs(pilihan){
+  const s = state.q3;
+  if(s.answered) return;
+  const q = QUIZ3[s.index];
+  const btns = document.querySelectorAll('#q3Opts .bs-btn');
+  btns.forEach(b=>b.disabled=true);
+  const benarIdx = q.jawaban===true ? 0 : 1;
+  const pilihIdx = pilihan===true ? 0 : 1;
+  if(pilihan===q.jawaban){ btns[pilihIdx].classList.add('correct'); s.score += POIN_PER_SOAL; }
+  else{ btns[pilihIdx].classList.add('wrong'); btns[benarIdx].classList.add('correct'); }
+  lockQuiz3();
+}
+
+function nextQuiz3(){
+  state.q3.index++;
+  state.q3.answered = false;
+  state.q3.selected = [];
+  renderQuiz3();
+}
+
+/* ============ INIT ============ */
+renderNav();
+renderView();
+</script>
+</body>
+</html>

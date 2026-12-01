@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Translasi Fungsi Linear dan Kuadrat</title>
+<style>
+:root{--bg:#eaf0f9;--card:#fff;--ink:#14213d;--mut:#55607a;--line:#d5deee;--acc:#2f5bea;--arw:#d1327a;--gry:#8b95aa;--ok:#14804a;--bad:#c0262d;--okb:#e3f5ea;--badb:#fde8e8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1526;--card:#172036;--ink:#e6ecfa;--mut:#9aa6c3;--line:#2a3654;--acc:#7aa2ff;--arw:#ff6fb1;--gry:#707c99;--ok:#5ee09a;--bad:#ff8a8f;--okb:#12382a;--badb:#431d22}}
+:root[data-theme="dark"]{--bg:#0e1526;--card:#172036;--ink:#e6ecfa;--mut:#9aa6c3;--line:#2a3654;--acc:#7aa2ff;--arw:#ff6fb1;--gry:#707c99;--ok:#5ee09a;--bad:#ff8a8f;--okb:#12382a;--badb:#431d22}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Avenir Next","Segoe UI",system-ui,sans-serif}
+.wrap{max-width:560px;margin:0 auto;padding:16px 14px 40px}
+h1{font:700 1.7rem/1.15 Georgia,"Times New Roman",serif;margin:6px 0 4px}
+.sub{color:var(--mut);margin:0}.by{font-size:.85rem;color:var(--mut);margin:6px 0 14px}
+nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px}
+nav button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:9px 14px;border-radius:20px;font:inherit;font-size:.92rem;cursor:pointer}
+nav button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.panel{display:none}.panel.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+canvas{width:100%;aspect-ratio:1/1;display:block;border-radius:10px;background:var(--card);border:1px solid var(--line)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+button.b,.chip{border:1px solid var(--acc);background:transparent;color:var(--acc);padding:9px 12px;border-radius:10px;font:inherit;font-size:.92rem;cursor:pointer}
+button.b.f,.chip.on{background:var(--acc);color:#fff}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--arw);outline-offset:2px}
+.cap{font:1rem/1.6 "Cambria Math",Georgia,serif;background:var(--bg);border-radius:10px;padding:10px 12px}
+.m{font-family:"Cambria Math",Georgia,serif}
+.note{color:var(--mut);font-size:.9rem;margin:6px 2px}
+h2{font:700 1.15rem Georgia,serif;margin:0 0 8px}
+table{width:100%;border-collapse:collapse;font-size:.95rem}td,th{border-bottom:1px solid var(--line);padding:7px 6px;text-align:left}
+ol.st{padding-left:20px;margin:8px 0}ol.st li{margin:6px 0}
+.kk{border-left:4px solid var(--ok);padding:6px 10px;margin-top:8px;background:var(--okb);border-radius:0 8px 8px 0;font-size:.92rem}
+.warn{border-left:4px solid var(--arw);padding:6px 10px;background:var(--bg);border-radius:0 8px 8px 0;margin:8px 0}
+.op{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 12px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;font:inherit;cursor:pointer}
+.op.ok{background:var(--okb);border-color:var(--ok)}.op.bad{background:var(--badb);border-color:var(--bad)}
+.ex{margin-top:6px;font-size:.92rem}
+label{display:block;font-size:.9rem;color:var(--mut)}
+input[type=number],select{font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);width:100%}
+input[type=range]{width:100%;accent-color:var(--acc)}
+.co{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+footer{text-align:center;color:var(--mut);font-size:.85rem;margin-top:18px}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style></head><body><div class="wrap">
+<h1>Translasi Fungsi</h1>
+<p class="sub">Menggeser grafik fungsi linear dan kuadrat</p>
+<p class="by">Dibuat oleh Imam Nurrohmat Zamzamy</p>
+<nav id="tabs"></nav>
+
+<section class="panel" id="p-anim">
+<div class="card">
+<div class="row" id="pre"><button class="chip on" data-f="l:2,-1">y = 2x − 1</button><button class="chip" data-f="k:1,0,0">y = x²</button></div>
+<canvas id="c1"></canvas>
+<div class="cap" id="cap1" style="margin-top:10px"></div>
+<div class="row" id="dir"><button class="b" data-d="1,0">→ Kanan 3</button><button class="b" data-d="-1,0">← Kiri 3</button><button class="b" data-d="0,1">↑ Atas 2</button><button class="b" data-d="0,-1">↓ Bawah 2</button><button class="b f" data-d="r">↺ Ulang</button></div>
+</div>
+<p class="note">Garis putus-putus abu-abu adalah grafik awal f(x). Garis tebal biru adalah grafik hasil translasi. Panah merah muda menunjukkan perpindahan titik acuan (titik potong sumbu y untuk garis, puncak untuk parabola).</p>
+</section>
+
+<section class="panel" id="p-rumus">
+<div class="card"><h2>Translasi T(a, b)</h2>
+<p>Setiap titik (x, y) bergeser menjadi (x + a, y + b).</p>
+<table><tr><th>Nilai</th><th>Arah geser</th></tr>
+<tr><td>a &gt; 0</td><td>ke kanan sejauh a</td></tr><tr><td>a &lt; 0</td><td>ke kiri sejauh |a|</td></tr>
+<tr><td>b &gt; 0</td><td>ke atas sejauh b</td></tr><tr><td>b &lt; 0</td><td>ke bawah sejauh |b|</td></tr></table></div>
+<div class="card"><h2>Rumus umum bayangan fungsi</h2>
+<p class="cap">y = f(x) ditranslasi T(a, b) menjadi<br><b>y = f(x − a) + b</b></p>
+<p>Artinya: ganti setiap x dengan (x − a), lalu tambahkan b pada hasilnya.</p>
+<p class="cap"><b>Linear</b> f(x) = mx + c<br>g(x) = m(x − a) + c + b = mx + (c + b − ma)</p>
+<p class="cap"><b>Kuadrat</b> f(x) = px² + qx + r<br>g(x) = p(x − a)² + q(x − a) + r + b</p>
+<div class="warn">Perhatikan tanda a. Pada f(x − 3) grafik justru bergeser ke <b>kanan</b> 3 satuan, karena nilai y yang dulu dicapai di x kini dicapai di x + 3.</div></div>
+</section>
+
+<section class="panel" id="p-contoh">
+<div class="card"><div class="row" id="exch"></div>
+<p id="exq"></p><canvas id="c2"></canvas>
+<div class="row"><button class="b f" id="exgo">▶ Putar animasi</button></div>
+<h2>Pembahasan</h2><ol class="st" id="exst"></ol><div class="kk" id="exk"></div></div>
+</section>
+
+<section class="panel" id="p-latihan"><div id="qz"></div>
+<div class="card" id="scb" style="display:none"><h2 id="sc"></h2><button class="b f" id="rq">Ulangi latihan</button></div></section>
+
+<section class="panel" id="p-eks">
+<div class="card"><label>Jenis fungsi<select id="ty"><option value="l">Linear: y = mx + c</option><option value="k">Kuadrat: y = px² + qx + r</option></select></label>
+<div class="co" id="co"></div>
+<label>a (geser horizontal): <b id="va">0</b></label><input type="range" id="sa" min="-8" max="8" step="0.5" value="0">
+<label>b (geser vertikal): <b id="vb">0</b></label><input type="range" id="sb" min="-8" max="8" step="0.5" value="0">
+<canvas id="c3" style="margin-top:10px"></canvas>
+<div class="row"><button class="b f" id="pl">▶ Animasikan dari awal</button></div>
+<div class="cap" id="cap3"></div></div>
+<p class="note">Isi koefisien fungsi, atur a dan b, lalu lihat bagaimana rumus dan grafiknya berubah.</p>
+</section>
+<footer>Media pembelajaran matematika · Imam Nurrohmat Zamzamy</footer>
+</div>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const fmt=n=>(+n.toFixed(2)).toString().replace("-","−");
+function join(p){let s="";p.forEach(([k,t])=>{if(Math.abs(k)<1e-9)return;const m=Math.abs(k),b=t?(m===1?"":fmt(m))+t:fmt(m);s+=s===""?(k<0?"−":"")+b:(k<0?" − ":" + ")+b});return s||"0"}
+const ev=(F,x)=>F.c.reduce((s,k)=>s*x+k,0);
+const poly=F=>join(F.t==="l"?[[F.c[0],"x"],[F.c[1],""]]:[[F.c[0],"x²"],[F.c[1],"x"],[F.c[2],""]]);
+const sub=a=>a<0?"(x + "+fmt(-a)+")":a>0?"(x − "+fmt(a)+")":"x";
+function expr(F,a,b){const c=F.c;return F.t==="l"?join([[c[0],sub(a)],[c[1],""],[b,""]]):join([[c[0],sub(a)+"²"],[c[1],sub(a)],[c[2],""],[b,""]])}
+function shifted(F,a,b){const c=F.c;return F.t==="l"?{t:"l",c:[c[0],c[1]+b-c[0]*a]}:{t:"k",c:[c[0],c[1]-2*c[0]*a,c[0]*a*a-c[1]*a+c[2]+b]}}
+const anc=F=>{const x0=F.t==="k"&&F.c[0]?-F.c[1]/(2*F.c[0]):0;return[x0,ev(F,x0)]};
+function capHtml(F,a,b){const[x0,y0]=anc(F);return "T("+fmt(a)+", "+fmt(b)+")<br>y = "+expr(F,a,b)+"<br>y = "+poly(shifted(F,a,b))+"<br><span style=\"font-size:.88rem;color:var(--mut)\">"+(F.t==="k"?"Puncak":"Titik potong sumbu y")+": ("+fmt(x0)+", "+fmt(y0)+") → ("+fmt(x0+a)+", "+fmt(y0+b)+")</span>"}
+const G=[];
+function mk(id,F){const g={cv:$(id),F,a:0,b:0,raf:0};G.push(g);return g}
+function draw(g){
+const cv=g.cv,w=cv.clientWidth;if(!w)return;const d=window.devicePixelRatio||1;
+if(cv.width!==Math.round(w*d)){cv.width=Math.round(w*d);cv.height=Math.round(w*d)}
+const x=cv.getContext("2d");x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,w);
+const R=10,s=w/(2*R),X=u=>w/2+u*s,Y=v=>w/2-v*s;
+x.lineWidth=1;x.strokeStyle=css("--line");x.beginPath();
+for(let i=-R;i<=R;i++){x.moveTo(X(i),0);x.lineTo(X(i),w);x.moveTo(0,Y(i));x.lineTo(w,Y(i))}x.stroke();
+x.strokeStyle=css("--mut");x.lineWidth=1.5;x.beginPath();x.moveTo(X(0),0);x.lineTo(X(0),w);x.moveTo(0,Y(0));x.lineTo(w,Y(0));x.stroke();
+x.fillStyle=css("--mut");x.font="10px system-ui";
+for(let i=-8;i<=8;i+=2){if(i){x.fillText(i,X(i)-4,Y(0)+12);x.fillText(i,X(0)+4,Y(i)+3)}}
+const f=u=>ev(g.F,u);
+const plot=(h,col,dash,lw)=>{x.beginPath();x.setLineDash(dash);x.strokeStyle=col;x.lineWidth=lw;let on=false;
+for(let px=0;px<=w;px+=2){const v=h((px-w/2)/s),py=Y(v);if(py<-40||py>w+40){on=false;continue}on?x.lineTo(px,py):x.moveTo(px,py);on=true}x.stroke();x.setLineDash([])};
+plot(f,css("--gry"),[6,5],2);plot(u=>f(u-g.a)+g.b,css("--acc"),[],3.5);
+const[x0,y0]=anc(g.F),ex=X(x0+g.a),ey=Y(y0+g.b);
+if(Math.hypot(g.a,g.b)>.05){x.strokeStyle=x.fillStyle=css("--arw");x.lineWidth=2.5;x.beginPath();x.moveTo(X(x0),Y(y0));x.lineTo(ex,ey);x.stroke();
+const an=Math.atan2(-g.b,g.a);x.beginPath();x.moveTo(ex,ey);x.lineTo(ex-10*Math.cos(an-.4),ey-10*Math.sin(an-.4));x.lineTo(ex-10*Math.cos(an+.4),ey-10*Math.sin(an+.4));x.fill()}
+const dot=(px,py,c)=>{x.fillStyle=c;x.beginPath();x.arc(px,py,5,0,7);x.fill()};
+dot(X(x0),Y(y0),css("--gry"));dot(ex,ey,css("--arw"));
+}
+function anim(g,a,b,ms,done){const a0=g.a,b0=g.b,t0=performance.now();cancelAnimationFrame(g.raf);
+const st=n=>{let k=Math.min(1,(n-t0)/ms);k=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;g.a=a0+(a-a0)*k;g.b=b0+(b-b0)*k;draw(g);if(k<1)g.raf=requestAnimationFrame(st);else if(done)done()};g.raf=requestAnimationFrame(st)}
+const P=s=>{const[t,r]=s.split(":");return{t,c:r.split(",").map(Number)}};
+
+/* Tab */
+const TB=[["anim","Animasi"],["rumus","Rumus"],["contoh","Contoh soal"],["latihan","Latihan"],["eks","Eksplorasi"]];
+$("#tabs").innerHTML=TB.map((t,i)=>`<button data-t="${t[0]}" class="${i?"":"on"}">${t[1]}</button>`).join("");
+function show(id){$$("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===id));$$(".panel").forEach(p=>p.classList.toggle("on",p.id==="p-"+id));requestAnimationFrame(()=>G.forEach(draw))}
+$("#tabs").onclick=e=>{if(e.target.dataset.t)show(e.target.dataset.t)};
+show("anim");addEventListener("resize",()=>G.forEach(draw));
+matchMedia("(prefers-color-scheme:dark)").addEventListener("change",()=>G.forEach(draw));
+
+/* Animasi */
+const g1=mk("#c1",P("l:2,-1"));let T1=[0,0];
+const u1=()=>{$("#cap1").innerHTML=capHtml(g1.F,T1[0],T1[1])};u1();
+$("#pre").onclick=e=>{const f=e.target.dataset.f;if(!f)return;$$("#pre .chip").forEach(c=>c.classList.toggle("on",c===e.target));g1.F=P(f);T1=[0,0];cancelAnimationFrame(g1.raf);g1.a=g1.b=0;draw(g1);u1()};
+$("#dir").onclick=e=>{const d=e.target.dataset.d;if(!d)return;
+if(d==="r"){T1=[0,0]}else{const[dx,dy]=d.split(",").map(Number);T1=[Math.max(-8,Math.min(8,T1[0]+3*dx)),Math.max(-8,Math.min(8,T1[1]+2*dy))]}
+anim(g1,T1[0],T1[1],900);u1()};
+
+/* Contoh */
+const EX=[
+{F:P("l:2,1"),a:3,b:-2,q:"Garis y = 2x + 1 ditranslasi oleh T(3, −2). Tentukan persamaan bayangannya.",s:["Diketahui f(x) = 2x + 1, a = 3, dan b = −2.","Rumus: g(x) = f(x − a) + b = f(x − 3) − 2.","Substitusi: g(x) = 2(x − 3) + 1 − 2 = 2x − 6 + 1 − 2.","Jadi bayangannya y = 2x − 7."],k:"Cek: titik (0, 1) bergeser ke (3, −1), dan 2(3) − 7 = −1 ✓"},
+{F:P("k:1,-4,3"),a:-1,b:2,q:"Parabola y = x² − 4x + 3 ditranslasi oleh T(−1, 2). Tentukan persamaan bayangannya.",s:["Diketahui f(x) = x² − 4x + 3, a = −1, dan b = 2.","Rumus: g(x) = f(x − a) + b = f(x + 1) + 2.","Substitusi: g(x) = (x + 1)² − 4(x + 1) + 3 + 2.","Jabarkan: x² + 2x + 1 − 4x − 4 + 3 + 2 = x² − 2x + 2.","Jadi bayangannya y = x² − 2x + 2."],k:"Cek: puncak awal (2, −1) bergeser ke (1, 1), dan 1² − 2(1) + 2 = 1 ✓"}];
+const g2=mk("#c2",EX[0].F);let ei=0;
+$("#exch").innerHTML=EX.map((e,i)=>`<button class="chip ${i?"":"on"}" data-i="${i}">Contoh ${i+1}</button>`).join("");
+function play2(){cancelAnimationFrame(g2.raf);g2.a=g2.b=0;draw(g2);const e=EX[ei];anim(g2,e.a,0,1000,()=>anim(g2,e.a,e.b,1000))}
+function setEx(i){ei=i;const e=EX[i];g2.F=e.F;$$("#exch .chip").forEach((c,j)=>c.classList.toggle("on",j===i));$("#exq").innerHTML="<b>Soal:</b> "+e.q;$("#exst").innerHTML=e.s.map(t=>`<li class="m">${t}</li>`).join("");$("#exk").textContent=e.k;g2.a=g2.b=0;draw(g2)}
+$("#exch").onclick=e=>{if(e.target.dataset.i!==undefined){setEx(+e.target.dataset.i);play2()}};
+$("#exgo").onclick=play2;setEx(0);
+
+/* Latihan */
+const Q=[
+{q:"Garis y = 3x − 2 ditranslasi oleh T(2, 1). Bayangannya adalah ...",o:["y = 3x + 5","y = 3x − 7","y = 3x − 9","y = 3x − 1"],a:1,e:"g(x) = 3(x − 2) − 2 + 1 = 3x − 6 − 2 + 1 = 3x − 7."},
+{q:"Parabola y = x² ditranslasi oleh T(−3, 4). Bayangannya adalah ...",o:["y = x² − 6x + 13","y = x² + 6x + 5","y = x² + 6x + 13","y = x² − 6x + 5"],a:2,e:"g(x) = (x + 3)² + 4 = x² + 6x + 9 + 4 = x² + 6x + 13."},
+{q:"Parabola y = x² − 2x ditranslasi oleh T(1, −3). Bayangannya adalah ...",o:["y = x² − 4","y = x² + 2","y = x² − 4x + 6","y = x² − 4x"],a:3,e:"g(x) = (x − 1)² − 2(x − 1) − 3 = x² − 2x + 1 − 2x + 2 − 3 = x² − 4x."},
+{q:"Parabola y = x² − 6x + 5 adalah bayangan y = x² oleh translasi ...",o:["T(−3, −4)","T(3, 4)","T(3, −4)","T(−3, 4)"],a:2,e:"x² − 6x + 5 = (x − 3)² − 4, sehingga a = 3 dan b = −4."}];
+let sc=0,dn=0;
+function rq(){sc=dn=0;$("#scb").style.display="none";$("#qz").innerHTML=Q.map((q,i)=>`<div class="card" data-i="${i}"><p class="m"><b>${i+1}.</b> ${q.q}</p>${q.o.map((o,j)=>`<button class="op m" data-j="${j}">${"ABCD"[j]}. ${o}</button>`).join("")}<div class="ex m"></div></div>`).join("")}
+$("#qz").onclick=e=>{const b=e.target.closest(".op");if(!b)return;const c=b.closest(".card");if(c.dataset.d)return;c.dataset.d=1;
+const q=Q[+c.dataset.i],j=+b.dataset.j;dn++;if(j===q.a)sc++;
+c.querySelectorAll(".op")[q.a].classList.add("ok");if(j!==q.a)b.classList.add("bad");
+c.querySelector(".ex").innerHTML=(j===q.a?"<b>Benar!</b> ":"<b>Belum tepat.</b> ")+q.e;
+if(dn===Q.length){$("#sc").textContent="Skor kamu: "+sc+" dari "+Q.length;$("#scb").style.display="block"}};
+$("#rq").onclick=()=>{rq();scrollTo(0,0)};rq();
+
+/* Eksplorasi */
+const g3=mk("#c3",P("k:1,-2,-3"));
+const LB={l:["m","c"],k:["p","q","r"]},DF={l:[2,1],k:[1,-2,-3]};
+function buildCo(){const t=$("#ty").value;$("#co").innerHTML=LB[t].map((n,i)=>`<label>${n}<input type="number" step="any" value="${DF[t][i]}" aria-label="koefisien ${n}"></label>`).join("");$$("#co input").forEach(i=>i.oninput=upd3);upd3()}
+function upd3(){cancelAnimationFrame(g3.raf);const t=$("#ty").value,c=$$("#co input").map(i=>Number(i.value)||0);g3.F={t,c};
+const a=+$("#sa").value,b=+$("#sb").value;g3.a=a;g3.b=b;$("#va").textContent=fmt(a);$("#vb").textContent=fmt(b);
+$("#cap3").innerHTML="f(x) = "+poly(g3.F)+"<br>"+capHtml(g3.F,a,b);draw(g3)}
+$("#ty").onchange=buildCo;$("#sa").oninput=$("#sb").oninput=upd3;
+$("#pl").onclick=()=>{const a=+$("#sa").value,b=+$("#sb").value;g3.a=g3.b=0;draw(g3);anim(g3,a,b,1400)};
+buildCo();
+</script></body></html>
